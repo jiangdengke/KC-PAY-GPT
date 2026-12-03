@@ -325,6 +325,14 @@ function formatBeijingDateKey(utcMs) {
     return `${y}-${m}-${d}`;
 }
 
+function calcSuccessRate(success, failed) {
+    const ok = Math.max(0, Number(success || 0));
+    const bad = Math.max(0, Number(failed || 0));
+    const settled = ok + bad;
+    if (settled === 0) return null;
+    return Math.round((ok / settled) * 1000) / 10;
+}
+
 function buildDailyTrendSeries(rows = [], nowMs = Date.now(), days = 7) {
     const safeDays = Math.max(1, Math.min(30, Number(days) || 7));
     const map = new Map();
@@ -387,7 +395,9 @@ async function getAdminData() {
                 COALESCE(SUM(status = 'running'), 0) AS running,
                 COALESCE(SUM(DATE(DATE_ADD(created_at, INTERVAL 8 HOUR)) = DATE(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 8 HOUR))), 0) AS today_total,
                 COALESCE(SUM(status = 'success' AND DATE(DATE_ADD(created_at, INTERVAL 8 HOUR)) = DATE(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 8 HOUR))), 0) AS today_success,
-                COALESCE(SUM(status = 'success' AND DATE(DATE_ADD(created_at, INTERVAL 8 HOUR)) >= DATE_SUB(DATE(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 8 HOUR)), INTERVAL 6 DAY)), 0) AS last7d_success
+                COALESCE(SUM(status IN ('failed', 'card_invalid', 'manual', 'retry', 'maintenance') AND DATE(DATE_ADD(created_at, INTERVAL 8 HOUR)) = DATE(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 8 HOUR))), 0) AS today_failed,
+                COALESCE(SUM(status = 'success' AND DATE(DATE_ADD(created_at, INTERVAL 8 HOUR)) >= DATE_SUB(DATE(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 8 HOUR)), INTERVAL 6 DAY)), 0) AS last7d_success,
+                COALESCE(SUM(status IN ('failed', 'card_invalid', 'manual', 'retry', 'maintenance') AND DATE(DATE_ADD(created_at, INTERVAL 8 HOUR)) >= DATE_SUB(DATE(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 8 HOUR)), INTERVAL 6 DAY)), 0) AS last7d_failed
              FROM task_logs
              WHERE cdk_code IS NULL OR cdk_code NOT LIKE 'ADMIN_PRODUCT_GEN:%'`
         ),
@@ -476,9 +486,14 @@ async function getAdminData() {
             success: Number(stats.success || 0),
             failed: Number(stats.failed || 0),
             running: Number(stats.running || 0),
+            success_rate: calcSuccessRate(stats.success, stats.failed),
             today_total: Number(stats.today_total || 0),
             today_success: Number(stats.today_success || 0),
+            today_failed: Number(stats.today_failed || 0),
+            today_success_rate: calcSuccessRate(stats.today_success, stats.today_failed),
             last7d_success: Number(stats.last7d_success || 0),
+            last7d_failed: Number(stats.last7d_failed || 0),
+            last7d_success_rate: calcSuccessRate(stats.last7d_success, stats.last7d_failed),
             cdk_total: Number(cdkStats.total || 0),
             cdk_used: Number(cdkStats.used_count || 0),
             cdk_unused: Number(cdkStats.unused_count || 0),
@@ -507,6 +522,7 @@ async function getAdminData() {
 }
 
 module.exports = {
+    calcSuccessRate,
     buildDailyTrendSeries,
     listAdminTaskLogs,
     createTaskLog,

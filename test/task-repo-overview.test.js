@@ -1,8 +1,14 @@
 'use strict';
 
-const { buildDailyTrendSeries } = require('../src/db/task-repo');
+const { buildDailyTrendSeries, calcSuccessRate } = require('../src/db/task-repo');
 
-describe('Overview Center 7-day daily trend series', () => {
+describe('Overview Center 7-day daily trend series & success rate', () => {
+    it('calculates success rate accurately with 1-decimal precision and handles zero settled tasks', () => {
+        expect(calcSuccessRate(0, 0)).toBeNull();
+        expect(calcSuccessRate(8, 0)).toBe(100);
+        expect(calcSuccessRate(7, 1)).toBe(87.5);
+        expect(calcSuccessRate(2, 1)).toBe(66.7);
+    });
     it('fills missing Beijing-time calendar days with zero and marks today accurately', () => {
         // 2026-12-03 14:30:00 +08:00 === 2026-12-03T06:30:00.000Z
         const nowMs = Date.parse('2026-12-03T06:30:00.000Z');

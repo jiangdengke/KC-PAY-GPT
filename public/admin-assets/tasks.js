@@ -456,13 +456,17 @@ function renderTaskLogQuickTabs(allLogs) {
         { value: 'failed', label: '失败', count: counts.failed },
         { value: 'manual', label: '需人工', count: counts.manual }
     ];
+    const settled = counts.success + counts.failed + counts.manual;
+    const rate = settled > 0 ? Math.round((counts.success / settled) * 1000) / 10 : null;
+    const rateTone = rate === null ? '' : (rate >= 90 ? 'is-good' : (rate >= 70 ? 'is-warn' : 'is-bad'));
+    const ratePill = `<span class="task-success-rate-pill ${rateTone}">成功率 <strong>${rate === null ? '—' : `${rate}%`}</strong>${settled > 0 ? ` (${counts.success}/${settled})` : ''}</span>`;
     container.innerHTML = tabs.map((tab) => {
         const isActive = taskLogStatusFilter === tab.value;
         return `<button type="button" role="tab" aria-selected="${isActive}" class="orbitcard-quick-tab ${isActive ? 'is-active' : ''}" onclick="selectTaskLogQuickStatus('${tab.value}')">
             <span>${tab.label}</span>
             <span class="orbitcard-quick-count">${tab.count}</span>
         </button>`;
-    }).join('');
+    }).join('') + ratePill;
 }
 
 function getFilteredTaskLogs(logs) {
@@ -597,20 +601,47 @@ function renderDashboardOverview(data) {
     const failedTasks = Number(stats.failed || 0);
     const runningTasks = Number(stats.running || 0);
     const settledTasks = successTasks + failedTasks;
-    const successRate = settledTasks > 0 ? Math.round((successTasks / settledTasks) * 100) : null;
+    const formatRate = (value) => (value === null || value === undefined || Number.isNaN(Number(value)) ? '—' : `${Number(value)}%`);
+    const successRate = stats.success_rate !== undefined
+        ? stats.success_rate
+        : (settledTasks > 0 ? Math.round((successTasks / settledTasks) * 1000) / 10 : null);
     const todaySuccess = Number(stats.today_success || 0);
+    const todayFailed = Number(stats.today_failed || 0);
     const todayTotal = Number(stats.today_total || 0);
+    const todayRate = stats.today_success_rate !== undefined
+        ? stats.today_success_rate
+        : ((todaySuccess + todayFailed) > 0 ? Math.round((todaySuccess / (todaySuccess + todayFailed)) * 1000) / 10 : null);
     const last7dSuccess = Number(stats.last7d_success || 0);
+    const last7dFailed = Number(stats.last7d_failed || 0);
+    const last7dRate = stats.last7d_success_rate !== undefined
+        ? stats.last7d_success_rate
+        : ((last7dSuccess + last7dFailed) > 0 ? Math.round((last7dSuccess / (last7dSuccess + last7dFailed)) * 1000) / 10 : null);
     const activeFg = Number(runtime.active_foreground_jobs || 0);
     const maxFg = Math.max(1, Number(cfg.max_concurrent_activations || 1));
 
     setText('stat_success', successTasks);
-    setText('stat_success_rate_badge', successRate === null ? '成功率 —' : `成功率 ${successRate}%`);
-    setText('stat_task_breakdown', `总任务 ${totalTasks} · 失败 ${failedTasks} · 进行中 ${runningTasks}`);
+    setText('stat_total_badge', `总 ${totalTasks} 单`);
+    setText('stat_task_breakdown', `失败 ${failedTasks} · 进行中 ${runningTasks}`);
+
+    const rateColor = successRate === null
+        ? '#64748b'
+        : (successRate >= 90 ? '#059669' : (successRate >= 70 ? '#d97706' : '#dc2626'));
+    const rateEl = document.getElementById('stat_success_rate');
+    if (rateEl) {
+        rateEl.innerText = formatRate(successRate);
+        rateEl.style.color = rateColor;
+    }
+    const rateBar = document.getElementById('stat_success_rate_bar');
+    if (rateBar) {
+        rateBar.style.width = `${successRate === null ? 0 : Math.min(100, Math.max(0, Number(successRate)))}%`;
+        rateBar.style.background = rateColor;
+    }
+    setText('stat_success_rate_badge', `${successTasks}/${settledTasks}`);
+    setText('stat_success_rate_meta', `近 7 天 ${formatRate(last7dRate)} · 今日 ${formatRate(todayRate)}`);
 
     setText('stat_today_success', todaySuccess);
     setText('stat_last7d_badge', `近 7 天 ${last7dSuccess}`);
-    setText('stat_today_breakdown', `今日提交 ${todayTotal} · 前台并发 ${activeFg}/${maxFg}`);
+    setText('stat_today_breakdown', `今日提交 ${todayTotal} · 并发 ${activeFg}/${maxFg}`);
 
     const cardSource = String(cfg.card_source || 'orbitcard').toLowerCase();
     const orbitReusable = Number(stats.orbitcard_reusable || 0);

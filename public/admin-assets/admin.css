@@ -2849,8 +2849,47 @@
         }
 
         .stat-grid--kpi {
-            grid-template-columns: repeat(4, minmax(0, 1fr));
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 14px;
             margin-bottom: 22px;
+        }
+
+        .stat-grid--kpi .stat-card {
+            padding: 16px 16px;
+        }
+
+        .task-success-rate-pill {
+            margin-left: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .task-success-rate-pill.is-good {
+            background: var(--success-soft);
+            border-color: rgba(16, 185, 129, 0.32);
+            color: #047857;
+        }
+
+        .task-success-rate-pill.is-warn {
+            background: var(--warning-soft);
+            border-color: rgba(245, 158, 11, 0.42);
+            color: #b45309;
+        }
+
+        .task-success-rate-pill.is-bad {
+            background: var(--error-soft);
+            border-color: rgba(239, 68, 68, 0.36);
+            color: #b91c1c;
         }
 
         .stat-card--clickable {
@@ -3433,6 +3472,12 @@
             white-space: nowrap;
             font-size: 12px;
             color: var(--text-dim);
+        }
+
+        @media (max-width: 1320px) {
+            .stat-grid--kpi {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
         }
 
         @media (max-width: 1120px) {

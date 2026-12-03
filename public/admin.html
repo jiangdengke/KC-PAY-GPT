@@ -9,7 +9,7 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
-    <link rel="stylesheet" href="/admin/assets/admin.css?v=20261203-overview-v2">
+    <link rel="stylesheet" href="/admin/assets/admin.css?v=20261203-overview-rate">
 </head>
 
 <body>
@@ -148,9 +148,24 @@
                     </div>
                     <div class="stat-kpi-row">
                         <span id="stat_success" class="stat-value" style="color: #059669;">0</span>
-                        <span id="stat_success_rate_badge" class="stat-rate-badge">成功率 —</span>
+                        <span id="stat_total_badge" class="stat-rate-badge">总 0 单</span>
                     </div>
-                    <div id="stat_task_breakdown" class="stat-meta">总任务 0 · 失败 0 · 进行中 0</div>
+                    <div id="stat_task_breakdown" class="stat-meta">失败 0 · 进行中 0</div>
+                </button>
+
+                <button type="button" class="stat-card stat-card--clickable" onclick="switchTab('tasks')">
+                    <div class="stat-header">
+                        <span class="stat-label">开通成功率</span>
+                        <div class="stat-icon" style="background: rgba(14, 165, 233, 0.12); color: #0284c7;">
+                            <i data-lucide="percent"></i>
+                        </div>
+                    </div>
+                    <div class="stat-kpi-row">
+                        <span id="stat_success_rate" class="stat-value" style="color: #059669;">—</span>
+                        <span id="stat_success_rate_badge" class="stat-rate-badge">0/0</span>
+                    </div>
+                    <div class="stat-meter"><span id="stat_success_rate_bar" style="width:0%; background:#10b981;"></span></div>
+                    <div id="stat_success_rate_meta" class="stat-meta">近 7 天 — · 今日 —</div>
                 </button>
 
                 <button type="button" class="stat-card stat-card--clickable" onclick="switchTab('tasks')">
@@ -164,12 +179,12 @@
                         <span id="stat_today_success" class="stat-value" style="color: #1d4ed8;">0</span>
                         <span id="stat_last7d_badge" class="stat-rate-badge stat-rate-badge--blue">近 7 天 0</span>
                     </div>
-                    <div id="stat_today_breakdown" class="stat-meta">今日提交 0 · 前台并发 0/1</div>
+                    <div id="stat_today_breakdown" class="stat-meta">今日提交 0 · 并发 0/1</div>
                 </button>
 
                 <button type="button" id="stat_card_capacity_box" class="stat-card stat-card--clickable" onclick="switchTab('cards')">
                     <div class="stat-header">
-                        <span id="stat_card_capacity_label" class="stat-label">Plus 可用卡池余量</span>
+                        <span id="stat_card_capacity_label" class="stat-label">Plus 可用卡池</span>
                         <div class="stat-icon" style="background: rgba(124, 58, 237, 0.10); color: #7c3aed;">
                             <i data-lucide="credit-card"></i>
                         </div>
@@ -178,12 +193,12 @@
                         <span id="stat_card_capacity" class="stat-value" style="color: #6d28d9;">0 次</span>
                         <span id="stat_card_capacity_badge" class="stat-rate-badge stat-rate-badge--purple">0 张卡</span>
                     </div>
-                    <div id="stat_card_capacity_meta" class="stat-meta">可用余额 $0.00 · 使用中 0</div>
+                    <div id="stat_card_capacity_meta" class="stat-meta">余额 $0.00 · 使用中 0</div>
                 </button>
 
                 <button type="button" id="stat_cdk_box" class="stat-card stat-card--clickable" onclick="switchTab('cdks')">
                     <div class="stat-header">
-                        <span class="stat-label">未使用 Plus 卡密</span>
+                        <span class="stat-label">未使用卡密</span>
                         <div class="stat-icon" style="background: rgba(217, 119, 6, 0.12); color: #d97706;">
                             <i data-lucide="tickets"></i>
                         </div>
@@ -193,7 +208,7 @@
                         <span id="stat_cdk_total_badge" class="stat-rate-badge stat-rate-badge--amber">共 0 个</span>
                     </div>
                     <div class="stat-meter"><span id="stat_cdk_usage_bar" style="width:0%; background:#f59e0b;"></span></div>
-                    <div id="stat_cdk_breakdown" class="stat-meta">已使用 0 · 未出库 0</div>
+                    <div id="stat_cdk_breakdown" class="stat-meta">已用 0 · 未出库 0</div>
                 </button>
             </div>
 
@@ -1188,7 +1203,7 @@
     <script src="/admin/assets/cards.js?v=20261127-plus-only"></script>
     <script src="/admin/assets/cdks.js?v=20261128-cooldown"></script>
     <script src="/admin/assets/sessions.js?v=20261127-ui-polish"></script>
-    <script src="/admin/assets/tasks.js?v=20261203-overview-v2"></script>
+    <script src="/admin/assets/tasks.js?v=20261203-overview-rate"></script>
     <script src="/admin/assets/main.js?v=20261127-ui-polish"></script>
 </body>
 
