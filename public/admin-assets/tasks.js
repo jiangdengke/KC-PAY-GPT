@@ -580,6 +580,177 @@ function toggleAdminDataRefresh() {
     );
 }
 
+function renderDashboardOverview(data) {
+    const stats = data?.stats || {};
+    const cfg = data?.config || {};
+    const runtime = data?.runtime || {};
+    const logs = Array.isArray(data?.logs) ? data.logs : [];
+    const manualHolds = Array.isArray(data?.manual_holds) ? data.manual_holds : [];
+
+    const setText = (id, text) => {
+        const el = document.getElementById(id);
+        if (el) el.innerText = String(text);
+    };
+
+    const totalTasks = Number(stats.total || 0);
+    const successTasks = Number(stats.success || 0);
+    const failedTasks = Number(stats.failed || 0);
+    const runningTasks = Number(stats.running || 0);
+    const settledTasks = successTasks + failedTasks;
+    const successRate = settledTasks > 0 ? Math.round((successTasks / settledTasks) * 100) : null;
+    const todaySuccess = Number(stats.today_success || 0);
+    const todayTotal = Number(stats.today_total || 0);
+    const last7dSuccess = Number(stats.last7d_success || 0);
+    const activeFg = Number(runtime.active_foreground_jobs || 0);
+    const maxFg = Math.max(1, Number(cfg.max_concurrent_activations || 1));
+
+    setText('stat_success', successTasks);
+    setText('stat_success_rate_badge', successRate === null ? '成功率 —' : `成功率 ${successRate}%`);
+    setText('stat_task_breakdown', `总任务 ${totalTasks} · 失败 ${failedTasks} · 进行中 ${runningTasks}`);
+
+    setText('stat_today_success', todaySuccess);
+    setText('stat_last7d_badge', `近 7 天 ${last7dSuccess}`);
+    setText('stat_today_breakdown', `今日提交 ${todayTotal} · 前台并发 ${activeFg}/${maxFg}`);
+
+    const cardSource = String(cfg.card_source || 'orbitcard').toLowerCase();
+    const orbitReusable = Number(stats.orbitcard_reusable || 0);
+    const orbitSlots = Number(stats.orbitcard_remaining_slots ?? orbitReusable);
+    const orbitInUse = Number(stats.orbitcard_in_use || 0);
+    const orbitBalance = Number(stats.orbitcard_available_balance || 0);
+    const localCards = Array.isArray(cfg.card_pool) ? cfg.card_pool.filter((c) => Number(c.is_active ?? 1) === 1).length : 0;
+
+    const capacityBox = document.getElementById('stat_card_capacity_box');
+    const isLowCapacity = cardSource === 'local' ? localCards <= 1 : orbitSlots <= 2;
+    if (capacityBox) capacityBox.classList.toggle('stat-card--warn', isLowCapacity);
+    if (cardSource === 'local') {
+        setText('stat_card_capacity_label', '本地可用银行卡');
+        setText('stat_card_capacity', `${localCards} 张`);
+        setText('stat_card_capacity_badge', '本地卡池');
+        setText('stat_card_capacity_meta', `Orbitcard 可复用 ${orbitReusable} 张 / ${orbitSlots} 次`);
+    } else {
+        setText('stat_card_capacity_label', 'Plus 可用卡池余量');
+        setText('stat_card_capacity', `${orbitSlots} 次`);
+        setText('stat_card_capacity_badge', `${orbitReusable} 张可复用`);
+        setText('stat_card_capacity_meta', `可用余额 $${orbitBalance.toFixed(2)} · 使用中 ${orbitInUse}`);
+    }
+
+    const cdkTotal = Number(stats.cdk_total || 0);
+    const cdkUsed = Number(stats.cdk_used || 0);
+    const cdkUnused = Number(stats.cdk_unused || 0);
+    const cdkUnshipped = Number(stats.cdk_unshipped || 0);
+    const cdkCooling = Number(stats.cdk_cooling || 0);
+    const ipCooling = Number(stats.ip_cooling || 0);
+    const cdkBox = document.getElementById('stat_cdk_box');
+    if (cdkBox) cdkBox.classList.toggle('stat-card--warn', cdkTotal > 0 && cdkUnused <= 2);
+    setText('stat_cdk_unused', cdkUnused);
+    setText('stat_cdk_total_badge', `共 ${cdkTotal} 个`);
+    const cdkBar = document.getElementById('stat_cdk_usage_bar');
+    if (cdkBar) {
+        const usedPct = cdkTotal > 0 ? Math.min(100, Math.round((cdkUsed / cdkTotal) * 100)) : 0;
+        cdkBar.style.width = `${usedPct}%`;
+    }
+    const coolingNote = cdkCooling > 0 ? ` · 冷静中 ${cdkCooling}` : '';
+    setText('stat_cdk_breakdown', `已使用 ${cdkUsed} · 未出库 ${cdkUnshipped}${coolingNote}`);
+
+    // Top status & alert pills
+    const pillsEl = document.getElementById('dashboard_status_pills');
+    if (pillsEl) {
+        const pills = [];
+        if (cfg.maintenance_mode) {
+            pills.push('<button type="button" class="dashboard-pill dashboard-pill--warn" onclick="switchTab(\'config\')"><span class="pill-dot"></span>维护模式中</button>');
+        } else if (cfg.gpt_api_enabled === false) {
+            pills.push('<button type="button" class="dashboard-pill dashboard-pill--danger" onclick="switchTab(\'config\')"><span class="pill-dot"></span>代充 API 未启用</button>');
+        } else {
+            pills.push('<button type="button" class="dashboard-pill dashboard-pill--ok" onclick="switchTab(\'config\')"><span class="pill-dot"></span>正常接单中</button>');
+        }
+        pills.push(`<button type="button" class="dashboard-pill dashboard-pill--neutral" onclick="switchTab('tasks')">前台并发 ${activeFg}/${maxFg}</button>`);
+        if (manualHolds.length > 0) {
+            pills.push(`<button type="button" class="dashboard-pill dashboard-pill--danger" onclick="switchTab('tasks'); switchAdminSection('task-center', 'holds');">待人工确认 ${manualHolds.length}</button>`);
+        }
+        const totalCooling = cdkCooling + ipCooling;
+        if (totalCooling > 0) {
+            pills.push(`<button type="button" class="dashboard-pill dashboard-pill--warn" onclick="switchTab('cdks')">冷静期 ${totalCooling}</button>`);
+        }
+        if (isLowCapacity) {
+            pills.push(`<button type="button" class="dashboard-pill dashboard-pill--warn" onclick="switchTab('cards')">卡池余量偏低（剩 ${cardSource === 'local' ? `${localCards} 张` : `${orbitSlots} 次`}）</button>`);
+        }
+        pillsEl.innerHTML = pills.join('');
+    }
+
+    // 7-day trend bar chart
+    const trendEl = document.getElementById('dashboard_trend_chart');
+    const trendSummaryEl = document.getElementById('dashboard_trend_summary');
+    if (trendEl) {
+        const series = Array.isArray(stats.daily_trend) && stats.daily_trend.length > 0
+            ? stats.daily_trend
+            : [];
+        const total7d = series.reduce((sum, item) => sum + Number(item.total || 0), 0);
+        const success7d = series.reduce((sum, item) => sum + Number(item.success || 0), 0);
+        const rate7d = total7d > 0 ? Math.round((success7d / total7d) * 100) : null;
+        if (trendSummaryEl) {
+            trendSummaryEl.textContent = total7d > 0
+                ? `近 7 日共 ${total7d} 单 · 成功 ${success7d} 单${rate7d !== null ? `（成功率 ${rate7d}%）` : ''}`
+                : '近 7 日暂无开通记录';
+        }
+        if (!series.length) {
+            trendEl.innerHTML = '<div class="recent-task-empty">暂无趋势数据</div>';
+        } else {
+            const maxTotal = Math.max(1, ...series.map((item) => Number(item.success || 0) + Number(item.failed || 0)));
+            trendEl.innerHTML = series.map((item) => {
+                const s = Number(item.success || 0);
+                const f = Number(item.failed || 0);
+                const t = s + f;
+                const totalPct = t > 0 ? Math.max(10, Math.round((t / maxTotal) * 100)) : 0;
+                const sPct = t > 0 ? Math.round((s / t) * 100) : 0;
+                const fPct = t > 0 ? 100 - sPct : 0;
+                const tooltip = `${item.date}：成功 ${s} / 失败 ${f}`;
+                return `
+                    <div class="trend-col ${item.isToday ? 'is-today' : ''}" title="${escapeHtml(tooltip)}">
+                        <div class="trend-value">${t > 0 ? t : ''}</div>
+                        <div class="trend-bar-track">
+                            <div class="trend-bar-stack" style="height:${totalPct}%;">
+                                ${f > 0 ? `<div class="trend-bar-failed" style="height:${fPct}%;"></div>` : ''}
+                                ${s > 0 ? `<div class="trend-bar-success" style="height:${sPct}%;"></div>` : ''}
+                            </div>
+                        </div>
+                        <div class="trend-day">${escapeHtml(item.isToday ? '今日' : item.label)}</div>
+                    </div>`;
+            }).join('');
+        }
+    }
+
+    // Recent tasks widget (latest 6)
+    const recentEl = document.getElementById('dashboard_recent_tasks');
+    if (recentEl) {
+        const recent = logs.slice(0, 6);
+        if (!recent.length) {
+            recentEl.innerHTML = '<div class="recent-task-empty">暂无开通记录</div>';
+        } else {
+            recentEl.innerHTML = recent.map((item) => {
+                const jobKey = escapeHtml(item.id || item.jobKey || '');
+                const cdk = escapeHtml(item.cdk || '-');
+                const account = escapeHtml(item.token || '-');
+                const time = escapeHtml(formatTimeShort(item.time || ''));
+                const cardTag = item.cardLast4 ? `<span class="recent-task-card">尾号 ${escapeHtml(item.cardLast4)}</span>` : '';
+                return `
+                    <button type="button" class="recent-task-item" onclick="openTaskLogModal('${jobKey}')">
+                        <div class="recent-task-main">
+                            <div class="recent-task-account" title="${account}">${account}</div>
+                            <div class="recent-task-sub">
+                                <code>${cdk}</code>
+                                ${cardTag}
+                                <span>${time}</span>
+                            </div>
+                        </div>
+                        <div class="recent-task-right">
+                            ${renderStatus(item.status)}
+                        </div>
+                    </button>`;
+            }).join('');
+        }
+    }
+}
+
 async function loadData(isInitial = false) {
     try {
         const res = await authFetch('/api/admin/data');
@@ -587,31 +758,29 @@ async function loadData(isInitial = false) {
         const cpuPct = Math.max(0, Math.min(100, Number(data.runtime?.system?.cpu?.percent || 0)));
         const memPct = Math.max(0, Math.min(100, Number(data.runtime?.system?.memory?.percent || 0)));
         const diskPct = Math.max(0, Math.min(100, Number(data.runtime?.system?.disk?.percent || 0)));
-        document.getElementById('stat_cpu_percent').innerText = `${cpuPct}%`;
-        document.getElementById('stat_cpu_meta').innerText = data.runtime?.system?.cpu?.text || '实时 CPU 使用率';
+        const cpuEl = document.getElementById('stat_cpu_percent');
+        if (cpuEl) cpuEl.innerText = `${cpuPct}%`;
+        const cpuMeta = document.getElementById('stat_cpu_meta');
+        if (cpuMeta) cpuMeta.innerText = data.runtime?.system?.cpu?.text || '实时 CPU 使用率';
         const cpuBar = document.getElementById('stat_cpu_bar');
         if (cpuBar) cpuBar.style.width = `${cpuPct}%`;
-        document.getElementById('stat_memory_percent').innerText = `${memPct}%`;
-        document.getElementById('stat_memory_meta').innerText = data.runtime?.system?.memory?.text || '0.0G/0.0G';
+        const memEl = document.getElementById('stat_memory_percent');
+        if (memEl) memEl.innerText = `${memPct}%`;
+        const memMeta = document.getElementById('stat_memory_meta');
+        if (memMeta) memMeta.innerText = data.runtime?.system?.memory?.text || '0.0G/0.0G';
         const memBar = document.getElementById('stat_memory_bar');
         if (memBar) memBar.style.width = `${memPct}%`;
-        document.getElementById('stat_disk_percent').innerText = `${diskPct}%`;
-        document.getElementById('stat_disk_meta').innerText = `${data.runtime?.system?.disk?.usedText || '0.0G'}/${data.runtime?.system?.disk?.totalText || '0.0G'}${data.runtime?.system?.disk?.drive ? ` (${data.runtime.system.disk.drive})` : ''}`;
+        const diskEl = document.getElementById('stat_disk_percent');
+        if (diskEl) diskEl.innerText = `${diskPct}%`;
+        const diskMeta = document.getElementById('stat_disk_meta');
+        if (diskMeta) diskMeta.innerText = `${data.runtime?.system?.disk?.usedText || '0.0G'}/${data.runtime?.system?.disk?.totalText || '0.0G'}${data.runtime?.system?.disk?.drive ? ` (${data.runtime.system.disk.drive})` : ''}`;
         const diskBar = document.getElementById('stat_disk_bar');
         if (diskBar) diskBar.style.width = `${diskPct}%`;
-        document.getElementById('stat_uptime_meta').innerText = '服务持续运行时间';
+        const uptimeMeta = document.getElementById('stat_uptime_meta');
+        if (uptimeMeta) uptimeMeta.innerText = '持续稳定运行';
         startUptimeTicker(data.runtime?.system?.uptime?.seconds || 0);
-        document.getElementById('stat_total').innerText = data.stats.total;
-        document.getElementById('stat_success').innerText = data.stats.success;
-        document.getElementById('stat_failed').innerText = data.stats.failed;
-        document.getElementById('stat_cdk_total').innerText = data.stats.cdk_total || 0;
-        document.getElementById('stat_cdk_used').innerText = data.stats.cdk_used || 0;
-        document.getElementById('stat_cdk_unused').innerText = data.stats.cdk_unused || 0;
-        const orbitcardEl = document.getElementById('stat_orbitcard_reusable');
-        if (orbitcardEl) orbitcardEl.innerText = data.stats.orbitcard_reusable || 0;
-        document.getElementById('stat_card_total').innerText = (data.config.card_pool || []).length;
-        document.getElementById('stat_foreground_slots').innerText = `${Number(data.runtime?.active_foreground_jobs || 0)}/${Number(data.config.max_concurrent_activations || 1)}`;
-        document.getElementById('stat_foreground_slots_meta').innerText = '前台占用/最大前台并发';
+
+        renderDashboardOverview(data);
 
         if (isInitial) {
             applySystemConfigFromData(data);

@@ -315,13 +315,63 @@ async function cleanupStaleLegacyTasks() {
     }
 }
 
+const BEIJING_OFFSET_MS = 8 * 60 * 60 * 1000;
+
+function formatBeijingDateKey(utcMs) {
+    const bj = new Date(utcMs + BEIJING_OFFSET_MS);
+    const y = bj.getUTCFullYear();
+    const m = String(bj.getUTCMonth() + 1).padStart(2, '0');
+    const d = String(bj.getUTCDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+}
+
+function buildDailyTrendSeries(rows = [], nowMs = Date.now(), days = 7) {
+    const safeDays = Math.max(1, Math.min(30, Number(days) || 7));
+    const map = new Map();
+    for (const row of rows || []) {
+        const key = String(row.day_key || row.date || '').trim();
+        if (!key) continue;
+        map.set(key, {
+            success: Number(row.success || 0),
+            failed: Number(row.failed || 0),
+            total: Number(row.total || 0)
+        });
+    }
+    const dayMs = 24 * 60 * 60 * 1000;
+    const series = [];
+    for (let offset = safeDays - 1; offset >= 0; offset -= 1) {
+        const key = formatBeijingDateKey(nowMs - offset * dayMs);
+        const entry = map.get(key) || { success: 0, failed: 0, total: 0 };
+        series.push({
+            date: key,
+            label: key.slice(5).replace('-', '/'),
+            success: entry.success,
+            failed: entry.failed,
+            total: entry.total,
+            isToday: offset === 0
+        });
+    }
+    return series;
+}
+
 async function getAdminData() {
-    const [configRows, cardRows, logRows, statsRows, cdkStatsRows, orbitcardCountRows, manualHoldRows, telegram] = await Promise.all([
+    const [
+        configRows,
+        cardRows,
+        logRows,
+        statsRows,
+        dailyTrendRows,
+        cdkStatsRows,
+        orbitcardCountRows,
+        ipCooldownRows,
+        manualHoldRows,
+        telegram
+    ] = await Promise.all([
         runQuery(
             `SELECT config_key, config_value
              FROM app_config
-             WHERE config_key IN (?, ?, ?)`,
-            ['max_concurrent_activations', 'maintenance_mode', 'maintenance_mode_drain']
+             WHERE config_key IN (?, ?, ?, ?, ?)`,
+            ['max_concurrent_activations', 'maintenance_mode', 'maintenance_mode_drain', 'gpt_api_enabled', 'gpt_api_card_source']
         ),
         runQuery(
             `SELECT card_number, card_expiry, card_cvc, usage_count, is_active, status
@@ -334,25 +384,64 @@ async function getAdminData() {
                 COUNT(*) AS total,
                 COALESCE(SUM(status = 'success'), 0) AS success,
                 COALESCE(SUM(status IN ('failed', 'card_invalid', 'manual', 'retry', 'maintenance')), 0) AS failed,
-                COALESCE(SUM(status = 'running'), 0) AS running
+                COALESCE(SUM(status = 'running'), 0) AS running,
+                COALESCE(SUM(DATE(DATE_ADD(created_at, INTERVAL 8 HOUR)) = DATE(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 8 HOUR))), 0) AS today_total,
+                COALESCE(SUM(status = 'success' AND DATE(DATE_ADD(created_at, INTERVAL 8 HOUR)) = DATE(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 8 HOUR))), 0) AS today_success,
+                COALESCE(SUM(status = 'success' AND DATE(DATE_ADD(created_at, INTERVAL 8 HOUR)) >= DATE_SUB(DATE(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 8 HOUR)), INTERVAL 6 DAY)), 0) AS last7d_success
              FROM task_logs
              WHERE cdk_code IS NULL OR cdk_code NOT LIKE 'ADMIN_PRODUCT_GEN:%'`
         ),
         runQuery(
             `SELECT
+                DATE_FORMAT(DATE_ADD(created_at, INTERVAL 8 HOUR), '%Y-%m-%d') AS day_key,
+                COUNT(*) AS total,
+                COALESCE(SUM(status = 'success'), 0) AS success,
+                COALESCE(SUM(status IN ('failed', 'card_invalid', 'manual', 'retry', 'maintenance')), 0) AS failed
+             FROM task_logs
+             WHERE (cdk_code IS NULL OR cdk_code NOT LIKE 'ADMIN_PRODUCT_GEN:%')
+               AND DATE(DATE_ADD(created_at, INTERVAL 8 HOUR)) >= DATE_SUB(DATE(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 8 HOUR)), INTERVAL 6 DAY)
+             GROUP BY day_key
+             ORDER BY day_key ASC`
+        ),
+        runQuery(
+            `SELECT
                 COUNT(*) AS total,
                 COALESCE(SUM(used_at IS NOT NULL), 0) AS used_count,
-                COALESCE(SUM(used_at IS NULL), 0) AS unused_count
+                COALESCE(SUM(used_at IS NULL), 0) AS unused_count,
+                COALESCE(SUM(used_at IS NULL AND shipped_at IS NULL), 0) AS unshipped_count,
+                COALESCE(SUM(used_at IS NULL AND cooldown_until IS NOT NULL AND cooldown_until > CURRENT_TIMESTAMP), 0) AS cooling_count
              FROM cdk_codes
              WHERE is_active = 1`
         ),
         runQuery(
-            `SELECT COUNT(*) AS active_count
-             FROM orbitcard_card_usage
-             WHERE status NOT IN ('PROVIDER_DELETED', 'RETIRED', 'CANCELLED')
-               AND in_use = 0
-               AND plan_type IS NOT NULL
-               AND usage_count < max_usage_count`
+            `SELECT
+                COALESCE(SUM(CASE
+                    WHEN status NOT IN ('PROVIDER_DELETED', 'RETIRED', 'CANCELLED')
+                     AND in_use = 0
+                     AND plan_type IS NOT NULL
+                     AND usage_count < max_usage_count
+                    THEN 1 ELSE 0 END), 0) AS active_count,
+                COALESCE(SUM(CASE
+                    WHEN status NOT IN ('PROVIDER_DELETED', 'RETIRED', 'CANCELLED')
+                     AND plan_type IS NOT NULL
+                     AND usage_count < max_usage_count
+                    THEN (max_usage_count - usage_count) ELSE 0 END), 0) AS remaining_slots,
+                COALESCE(SUM(CASE
+                    WHEN status NOT IN ('PROVIDER_DELETED', 'RETIRED', 'CANCELLED')
+                     AND in_use = 1
+                    THEN 1 ELSE 0 END), 0) AS in_use_count,
+                COALESCE(SUM(CASE
+                    WHEN status NOT IN ('PROVIDER_DELETED', 'RETIRED', 'CANCELLED')
+                     AND plan_type IS NOT NULL
+                     AND usage_count < max_usage_count
+                    THEN COALESCE(provider_balance, 0) ELSE 0 END), 0) AS available_balance
+             FROM orbitcard_card_usage`
+        ),
+        runQuery(
+            `SELECT COUNT(*) AS cooling_count
+             FROM activation_attempt_limits
+             WHERE cooldown_until IS NOT NULL
+               AND cooldown_until > CURRENT_TIMESTAMP`
         ),
         listActivationManualHolds(200),
         getTelegramConfig()
@@ -360,6 +449,8 @@ async function getAdminData() {
 
     const stats = statsRows[0] || {};
     const cdkStats = cdkStatsRows[0] || {};
+    const orbitStats = orbitcardCountRows[0] || {};
+    const ipCooldownStats = ipCooldownRows[0] || {};
     const configMap = Object.fromEntries(configRows.map((row) => [row.config_key, row.config_value]));
 
     return {
@@ -367,6 +458,8 @@ async function getAdminData() {
             max_concurrent_activations: Math.max(1, Number(configMap.max_concurrent_activations || 1)),
             maintenance_mode: String(configMap.maintenance_mode || '0') === '1',
             maintenance_mode_drain: String(configMap.maintenance_mode_drain || '0') === '1',
+            gpt_api_enabled: String(configMap.gpt_api_enabled || '0') === '1',
+            card_source: String(configMap.gpt_api_card_source || 'orbitcard').trim().toLowerCase() || 'orbitcard',
             card_pool: cardRows.map((row) => ({
                 number: row.card_number,
                 expiry: row.card_expiry,
@@ -383,10 +476,20 @@ async function getAdminData() {
             success: Number(stats.success || 0),
             failed: Number(stats.failed || 0),
             running: Number(stats.running || 0),
+            today_total: Number(stats.today_total || 0),
+            today_success: Number(stats.today_success || 0),
+            last7d_success: Number(stats.last7d_success || 0),
             cdk_total: Number(cdkStats.total || 0),
             cdk_used: Number(cdkStats.used_count || 0),
             cdk_unused: Number(cdkStats.unused_count || 0),
-            orbitcard_reusable: Number(orbitcardCountRows[0]?.active_count || 0)
+            cdk_unshipped: Number(cdkStats.unshipped_count || 0),
+            cdk_cooling: Number(cdkStats.cooling_count || 0),
+            ip_cooling: Number(ipCooldownStats.cooling_count || 0),
+            orbitcard_reusable: Number(orbitStats.active_count || 0),
+            orbitcard_remaining_slots: Number(orbitStats.remaining_slots || 0),
+            orbitcard_in_use: Number(orbitStats.in_use_count || 0),
+            orbitcard_available_balance: Number(Number(orbitStats.available_balance || 0).toFixed(2)),
+            daily_trend: buildDailyTrendSeries(dailyTrendRows)
         },
         telegram,
         logs: logRows,
@@ -404,6 +507,7 @@ async function getAdminData() {
 }
 
 module.exports = {
+    buildDailyTrendSeries,
     listAdminTaskLogs,
     createTaskLog,
     getTaskStatus,

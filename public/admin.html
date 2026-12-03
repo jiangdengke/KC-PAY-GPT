@@ -9,7 +9,7 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
-    <link rel="stylesheet" href="/admin/assets/admin.css?v=20261128-cooldown">
+    <link rel="stylesheet" href="/admin/assets/admin.css?v=20261203-overview-v2">
 </head>
 
 <body>
@@ -127,141 +127,141 @@
     <main class="main-content">
         <!-- 概览 -->
         <div id="dashboard" class="page-view active">
-            <div class="page-header">
-                <h1>概览中心</h1>
-                <p>实时监控第三方代充任务执行状态与资源分配情况</p>
-            </div>
-
-            <div class="dashboard-section-label">系统运行状态</div>
-            <div class="stat-grid stat-grid--system">
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <span class="stat-label">CPU 占用率</span>
-                        <div class="stat-icon" style="background: rgba(219, 39, 119, 0.10); color: #db2777;">
-                            <i data-lucide="cpu"></i>
-                        </div>
-                    </div>
-                    <div id="stat_cpu_percent" class="stat-value" style="color: #be185d;">0%</div>
-                    <div class="stat-meter"><span id="stat_cpu_bar" style="width:0%; background:#db2777;"></span></div>
-                    <div id="stat_cpu_meta" class="stat-meta">实时 CPU 使用率</div>
+            <div class="dashboard-header-row">
+                <div class="page-header" style="margin-bottom: 0;">
+                    <h1>概览中心</h1>
+                    <p>实时掌握 ChatGPT Plus 开通转化、卡池与卡密余量及服务健康状态</p>
                 </div>
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <span class="stat-label">内存占用率</span>
-                        <div class="stat-icon" style="background: rgba(22, 163, 74, 0.10); color: #16a34a;">
-                            <i data-lucide="memory-stick"></i>
-                        </div>
-                    </div>
-                    <div id="stat_memory_percent" class="stat-value" style="color: #15803d;">0%</div>
-                    <div class="stat-meter"><span id="stat_memory_bar" style="width:0%; background:#16a34a;"></span></div>
-                    <div id="stat_memory_meta" class="stat-meta">0.0G/0.0G</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <span class="stat-label">硬盘占用率</span>
-                        <div class="stat-icon" style="background: rgba(217, 119, 6, 0.12); color: #d97706;">
-                            <i data-lucide="hard-drive"></i>
-                        </div>
-                    </div>
-                    <div id="stat_disk_percent" class="stat-value" style="color: #b45309;">0%</div>
-                    <div class="stat-meter"><span id="stat_disk_bar" style="width:0%; background:#d97706;"></span></div>
-                    <div id="stat_disk_meta" class="stat-meta">0.0G/0.0G</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <span class="stat-label">运行时间</span>
-                        <div class="stat-icon" style="background: rgba(13, 148, 136, 0.10); color: #0d9488;">
-                            <i data-lucide="timer"></i>
-                        </div>
-                    </div>
-                    <div id="stat_uptime_text" class="stat-value" style="color: #0f766e; font-size: 26px;">0秒</div>
-                    <div id="stat_uptime_meta" class="stat-meta">服务持续运行时间</div>
+                <div id="dashboard_status_pills" class="dashboard-status-pills">
+                    <span class="dashboard-pill dashboard-pill--neutral">状态加载中…</span>
                 </div>
             </div>
 
-            <div class="dashboard-section-label">业务与资产概览</div>
-            <div class="stat-grid stat-grid--business">
-                <div class="stat-card">
+            <div class="dashboard-section-label">核心经营指标</div>
+            <div class="stat-grid stat-grid--kpi">
+                <button type="button" class="stat-card stat-card--clickable" onclick="switchTab('tasks')">
                     <div class="stat-header">
-                        <span class="stat-label">总任务量</span>
+                        <span class="stat-label">累计成功开通</span>
+                        <div class="stat-icon" style="background: rgba(16, 185, 129, 0.12); color: #059669;">
+                            <i data-lucide="check-circle-2"></i>
+                        </div>
+                    </div>
+                    <div class="stat-kpi-row">
+                        <span id="stat_success" class="stat-value" style="color: #059669;">0</span>
+                        <span id="stat_success_rate_badge" class="stat-rate-badge">成功率 —</span>
+                    </div>
+                    <div id="stat_task_breakdown" class="stat-meta">总任务 0 · 失败 0 · 进行中 0</div>
+                </button>
+
+                <button type="button" class="stat-card stat-card--clickable" onclick="switchTab('tasks')">
+                    <div class="stat-header">
+                        <span class="stat-label">今日成功开通</span>
                         <div class="stat-icon" style="background: rgba(37, 99, 235, 0.10); color: #2563eb;">
-                            <i data-lucide="activity"></i>
+                            <i data-lucide="trending-up"></i>
                         </div>
                     </div>
-                    <div id="stat_total" class="stat-value">0</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <span class="stat-label">成功任务</span>
-                        <div class="stat-icon" style="background: rgba(16, 185, 129, 0.10); color: #059669;">
-                            <i data-lucide="check-circle"></i>
-                        </div>
+                    <div class="stat-kpi-row">
+                        <span id="stat_today_success" class="stat-value" style="color: #1d4ed8;">0</span>
+                        <span id="stat_last7d_badge" class="stat-rate-badge stat-rate-badge--blue">近 7 天 0</span>
                     </div>
-                    <div id="stat_success" class="stat-value" style="color: #059669;">0</div>
-                </div>
-                <div class="stat-card">
+                    <div id="stat_today_breakdown" class="stat-meta">今日提交 0 · 前台并发 0/1</div>
+                </button>
+
+                <button type="button" id="stat_card_capacity_box" class="stat-card stat-card--clickable" onclick="switchTab('cards')">
                     <div class="stat-header">
-                        <span class="stat-label">失败任务</span>
-                        <div class="stat-icon" style="background: rgba(239, 68, 68, 0.10); color: #dc2626;">
-                            <i data-lucide="x-circle"></i>
-                        </div>
-                    </div>
-                    <div id="stat_failed" class="stat-value" style="color: #dc2626;">0</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <span class="stat-label">前台并发槽位</span>
-                        <div class="stat-icon" style="background: rgba(14, 165, 233, 0.10); color: #0284c7;">
-                            <i data-lucide="gauge"></i>
-                        </div>
-                    </div>
-                    <div id="stat_foreground_slots" class="stat-value" style="color: #0369a1;">0/0</div>
-                    <div id="stat_foreground_slots_meta" class="stat-meta">当前占用 / 最大前台并发</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <span class="stat-label">卡密总数</span>
-                        <div class="stat-icon" style="background: rgba(37, 99, 235, 0.10); color: #2563eb;">
-                            <i data-lucide="tickets"></i>
-                        </div>
-                    </div>
-                    <div id="stat_cdk_total" class="stat-value" style="color: #1d4ed8;">0</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <span class="stat-label">未使用卡密</span>
-                        <div class="stat-icon" style="background: rgba(217, 119, 6, 0.12); color: #d97706;">
-                            <i data-lucide="badge-plus"></i>
-                        </div>
-                    </div>
-                    <div id="stat_cdk_unused" class="stat-value" style="color: #b45309;">0</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <span class="stat-label">已使用卡密</span>
-                        <div class="stat-icon" style="background: rgba(16, 185, 129, 0.10); color: #059669;">
-                            <i data-lucide="badge-check"></i>
-                        </div>
-                    </div>
-                    <div id="stat_cdk_used" class="stat-value" style="color: #059669;">0</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <span class="stat-label">Orbitcard 可复用卡</span>
+                        <span id="stat_card_capacity_label" class="stat-label">Plus 可用卡池余量</span>
                         <div class="stat-icon" style="background: rgba(124, 58, 237, 0.10); color: #7c3aed;">
                             <i data-lucide="credit-card"></i>
                         </div>
                     </div>
-                    <div id="stat_orbitcard_reusable" class="stat-value" style="color: #6d28d9;">0</div>
-                </div>
-                <div class="stat-card">
+                    <div class="stat-kpi-row">
+                        <span id="stat_card_capacity" class="stat-value" style="color: #6d28d9;">0 次</span>
+                        <span id="stat_card_capacity_badge" class="stat-rate-badge stat-rate-badge--purple">0 张卡</span>
+                    </div>
+                    <div id="stat_card_capacity_meta" class="stat-meta">可用余额 $0.00 · 使用中 0</div>
+                </button>
+
+                <button type="button" id="stat_cdk_box" class="stat-card stat-card--clickable" onclick="switchTab('cdks')">
                     <div class="stat-header">
-                        <span class="stat-label">本地卡池数量</span>
-                        <div class="stat-icon" style="background: rgba(13, 148, 136, 0.10); color: #0d9488;">
-                            <i data-lucide="wallet"></i>
+                        <span class="stat-label">未使用 Plus 卡密</span>
+                        <div class="stat-icon" style="background: rgba(217, 119, 6, 0.12); color: #d97706;">
+                            <i data-lucide="tickets"></i>
                         </div>
                     </div>
-                    <div id="stat_card_total" class="stat-value" style="color: #0f766e;">0</div>
+                    <div class="stat-kpi-row">
+                        <span id="stat_cdk_unused" class="stat-value" style="color: #b45309;">0</span>
+                        <span id="stat_cdk_total_badge" class="stat-rate-badge stat-rate-badge--amber">共 0 个</span>
+                    </div>
+                    <div class="stat-meter"><span id="stat_cdk_usage_bar" style="width:0%; background:#f59e0b;"></span></div>
+                    <div id="stat_cdk_breakdown" class="stat-meta">已使用 0 · 未出库 0</div>
+                </button>
+            </div>
+
+            <div class="dashboard-main-grid">
+                <div class="panel dashboard-panel">
+                    <div class="panel-header" style="margin-bottom: 14px;">
+                        <div>
+                            <h2 class="panel-title">近 7 天开通趋势</h2>
+                            <div id="dashboard_trend_summary" class="dashboard-panel-sub">按北京时间统计每日成功与失败单量</div>
+                        </div>
+                        <div class="trend-legend">
+                            <span class="trend-legend-item"><i class="trend-dot trend-dot--success"></i>成功</span>
+                            <span class="trend-legend-item"><i class="trend-dot trend-dot--failed"></i>失败</span>
+                        </div>
+                    </div>
+                    <div id="dashboard_trend_chart" class="trend-chart"></div>
+                </div>
+
+                <div class="panel dashboard-panel">
+                    <div class="panel-header" style="margin-bottom: 12px;">
+                        <div>
+                            <h2 class="panel-title">最近开通记录</h2>
+                            <div class="dashboard-panel-sub">点击任一条可直接查看执行日志</div>
+                        </div>
+                        <button type="button" class="btn btn-secondary dashboard-link-btn" onclick="switchTab('tasks')">
+                            查看全部
+                            <i data-lucide="arrow-right"></i>
+                        </button>
+                    </div>
+                    <div id="dashboard_recent_tasks" class="recent-task-list">
+                        <div class="recent-task-empty">暂无任务记录</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-section-label">服务器与运行状态</div>
+            <div class="stat-grid stat-grid--system-compact">
+                <div class="stat-card stat-card--compact">
+                    <div class="stat-compact-top">
+                        <span class="stat-label">CPU 占用</span>
+                        <span id="stat_cpu_percent" class="stat-compact-val" style="color: #be185d;">0%</span>
+                    </div>
+                    <div class="stat-meter"><span id="stat_cpu_bar" style="width:0%; background:#db2777;"></span></div>
+                    <div id="stat_cpu_meta" class="stat-meta">实时 CPU 使用率</div>
+                </div>
+                <div class="stat-card stat-card--compact">
+                    <div class="stat-compact-top">
+                        <span class="stat-label">内存占用</span>
+                        <span id="stat_memory_percent" class="stat-compact-val" style="color: #15803d;">0%</span>
+                    </div>
+                    <div class="stat-meter"><span id="stat_memory_bar" style="width:0%; background:#16a34a;"></span></div>
+                    <div id="stat_memory_meta" class="stat-meta">0.0G/0.0G</div>
+                </div>
+                <div class="stat-card stat-card--compact">
+                    <div class="stat-compact-top">
+                        <span class="stat-label">硬盘占用</span>
+                        <span id="stat_disk_percent" class="stat-compact-val" style="color: #b45309;">0%</span>
+                    </div>
+                    <div class="stat-meter"><span id="stat_disk_bar" style="width:0%; background:#d97706;"></span></div>
+                    <div id="stat_disk_meta" class="stat-meta">0.0G/0.0G</div>
+                </div>
+                <div class="stat-card stat-card--compact">
+                    <div class="stat-compact-top">
+                        <span class="stat-label">服务运行时间</span>
+                        <i data-lucide="timer" style="width:16px; height:16px; color:#0d9488;"></i>
+                    </div>
+                    <div id="stat_uptime_text" class="stat-compact-val" style="color: #0f766e;">0秒</div>
+                    <div id="stat_uptime_meta" class="stat-meta">持续稳定运行</div>
                 </div>
             </div>
         </div>
@@ -1188,7 +1188,7 @@
     <script src="/admin/assets/cards.js?v=20261127-plus-only"></script>
     <script src="/admin/assets/cdks.js?v=20261128-cooldown"></script>
     <script src="/admin/assets/sessions.js?v=20261127-ui-polish"></script>
-    <script src="/admin/assets/tasks.js?v=20261203-refresh-icon"></script>
+    <script src="/admin/assets/tasks.js?v=20261203-overview-v2"></script>
     <script src="/admin/assets/main.js?v=20261127-ui-polish"></script>
 </body>
 
