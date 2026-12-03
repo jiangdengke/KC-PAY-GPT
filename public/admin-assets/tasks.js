@@ -557,12 +557,12 @@ async function deleteAdminTaskLog(jobKey) {
 
 function updateAdminDataRefreshButton() {
     const btn = document.getElementById('admin_refresh_pause_btn');
-    const label = document.getElementById('admin_refresh_pause_label');
-    if (!btn || !label) return;
+    if (!btn) return;
     const paused = adminDataRefreshPaused;
-    label.textContent = paused ? '恢复自动刷新' : '停止自动刷新';
-    const icon = btn.querySelector('i[data-lucide]');
-    if (icon) icon.setAttribute('data-lucide', paused ? 'play' : 'pause');
+    btn.innerHTML = paused
+        ? '<i data-lucide="play"></i><span id="admin_refresh_pause_label">恢复自动刷新</span>'
+        : '<i data-lucide="pause"></i><span id="admin_refresh_pause_label">停止自动刷新</span>';
+    btn.setAttribute('aria-pressed', String(paused));
     btn.classList.toggle('btn-success', !paused);
     btn.classList.toggle('btn-secondary', paused);
     lucide.createIcons();
@@ -571,6 +571,9 @@ function updateAdminDataRefreshButton() {
 function toggleAdminDataRefresh() {
     adminDataRefreshPaused = !adminDataRefreshPaused;
     updateAdminDataRefreshButton();
+    if (!adminDataRefreshPaused) {
+        loadData(false).catch(() => { });
+    }
     showMessage(
         adminDataRefreshPaused ? '已停止自动刷新：概览与任务列表不再每 3 秒更新' : '已恢复每 3 秒自动刷新',
         'success'
