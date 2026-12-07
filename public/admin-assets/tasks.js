@@ -291,9 +291,49 @@ function buildTaskTimeline(task, runtimeEntries) {
     return steps;
 }
 
-function formatTaskDetailLog(task, runtimeEntries) {
+function renderTaskAttemptsSection(attempts) {
+    const list = Array.isArray(attempts) ? attempts : [];
+    if (!list.length) return '';
+    const hasSwap = list.length > 1 || list.some((item) => item.isSwapRetry);
+    const title = hasSwap
+        ? `用卡与下单尝试记录（共 ${list.length} 次，含自动换卡重试）`
+        : `用卡与下单记录（共 ${list.length} 次）`;
+    const rows = list.map((item, idx) => {
+        const num = Number(item.attemptNumber || idx + 1);
+        const st = String(item.status || '').toLowerCase();
+        const badgeClass = st === 'success' ? 'status-success' : (st === 'failed' ? 'status-failed' : 'status-running');
+        const badgeText = st === 'success' ? '成功' : (st === 'failed' ? '失败' : '处理中');
+        const tagText = item.isSwapRetry || num > 1 ? `第 ${num} 次 · 自动换卡重试` : '第 1 次 · 首次下单';
+        const cardLabel = item.cardId
+            ? `#${item.cardId}${item.cardLast4 ? ` (尾号 ${item.cardLast4})` : ''}`
+            : (item.cardLast4 ? `尾号 ${item.cardLast4}` : '未知卡片');
+        const timeText = item.createdAt ? formatTaskDetailTime(item.createdAt) : '-';
+        const orderText = item.orderId ? `订单 ${item.orderId}` : '未生成订单';
+        const msgText = String(item.message || '').trim();
+        return `
+            <div class="task-attempt-item ${st === 'failed' ? 'is-failed' : (st === 'success' ? 'is-success' : '')}">
+                <div class="task-attempt-head">
+                    <span class="task-attempt-tag">${escapeHtml(tagText)}</span>
+                    <span class="status-badge ${badgeClass}">${badgeText}</span>
+                </div>
+                <div class="task-attempt-meta">
+                    <span>卡片：<code>${escapeHtml(cardLabel)}</code></span>
+                    <span>${escapeHtml(orderText)}</span>
+                    <span>${escapeHtml(timeText)}</span>
+                </div>
+                ${msgText ? `<div class="task-attempt-msg">${escapeHtml(msgText)}</div>` : ''}
+            </div>`;
+    }).join('');
+    return `
+        <div class="task-attempt-section">
+            <div class="task-attempt-title">${escapeHtml(title)}</div>
+            <div class="task-attempt-list">${rows}</div>
+        </div>`;
+}
+
+function formatTaskDetailLog(task, runtimeEntries, attempts) {
     const payload = getTaskDetailPayload(task);
-    const account = payload.targetEmail || payload.email || payload.accountEmail || '-';
+    const account = payload.targetEmail || payload.email || payload.accountEmail || task.tokenPreview || '-';
     const plan = payload.planCode || payload.plan_code || '-';
     const status = String(task.status || '').toLowerCase();
     const statusLabel = status === 'success' ? '成功' : status === 'failed' ? '失败' : status === 'manual' ? '待人工确认' : '处理中';
@@ -307,6 +347,7 @@ function formatTaskDetailLog(task, runtimeEntries) {
             </div>
             <span class="task-log-step-status">${escapeHtml(step.label)}</span>
         </div>`).join('');
+    const attemptsHtml = renderTaskAttemptsSection(attempts);
     const entries = Array.isArray(runtimeEntries) ? runtimeEntries : [];
     const upstream = formatTaskDetailJson(task.gptApiRaw);
     const captcha = formatTaskDetailJson(task.gptApiCaptcha);
@@ -326,6 +367,7 @@ function formatTaskDetailLog(task, runtimeEntries) {
             <div class="task-log-summary-card"><span class="task-log-summary-label">状态</span><span class="task-log-summary-value">${escapeHtml(statusLabel)} · ${escapeHtml(String(task.progress || 0))}%</span></div>
             <div class="task-log-summary-card"><span class="task-log-summary-label">订单号</span><span class="task-log-summary-value" title="${escapeHtml(task.gptApiOrderId || payload.orderId || '-')}" >${escapeHtml(task.gptApiOrderId || payload.orderId || '-')}</span></div>
         </div>
+        ${attemptsHtml}
         <div class="task-log-timeline">${timeline}</div>
         ${detailBlocks || '<p style="margin:0; color:var(--text-dim);">暂无额外诊断信息</p>'}`;
 }
@@ -348,7 +390,7 @@ async function openTaskLogModal(jobKey) {
         if (!res.ok || !parsed.data.success) throw new Error(parsed.data.message || '加载日志失败');
         const task = parsed.data.task || {};
         if (meta) meta.textContent = `${task.jobKey || key} · ${task.status || '-'} · ${task.progress || 0}%`;
-        body.innerHTML = formatTaskDetailLog(task, parsed.data.runtimeEntries);
+        body.innerHTML = formatTaskDetailLog(task, parsed.data.runtimeEntries, parsed.data.attempts);
     } catch (error) {
         body.innerHTML = `<p style="margin:0; color:var(--error);">${escapeHtml(error.message || '加载日志失败')}</p>`;
     }

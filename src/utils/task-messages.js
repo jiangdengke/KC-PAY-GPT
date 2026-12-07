@@ -7,6 +7,9 @@ function sanitizeCustomerTaskMessage(message) {
     if (typeof message !== 'string') {
         return message;
     }
+    if (message.startsWith('开通成功（已自动换卡重试')) {
+        return '开通成功';
+    }
     if (message.includes('订单处理超时')) {
         return GPT_API_CUSTOMER_TIMEOUT_MESSAGE;
     }

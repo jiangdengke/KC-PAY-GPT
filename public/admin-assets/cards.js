@@ -690,27 +690,49 @@ function renderOrbitcardUsageTable() {
             ${balanceSubParts.length ? `<div class="orbitcard-balance-sub">${escapeHtml(balanceSubParts.join(' · '))}</div>` : ''}
         </div>`;
 
-        // 4. 状态（严格单行胶囊）
+        // 4. 状态（区分：拒卡停用 / 异常暂停 / 已用满 / 上游已删除 / 可复用）
+        const histories = Array.isArray(card.recharges) ? card.recharges : [];
+        const retireReason = String(card.retireReason || '').trim();
+        const hasFailedRecharge = histories.some((item) => String(item.status || '').toLowerCase() === 'failed');
+        const isAmbiguousHold = status === 'RETIRED' && retireReason.startsWith('AMBIGUOUS_HOLD');
+        const isDeclinedRetire = status === 'RETIRED'
+            && !isAmbiguousHold
+            && (Boolean(retireReason) || (usageCount < maxUsageCount && hasFailedRecharge));
+        const isExhaustedRetire = status === 'RETIRED' && !isAmbiguousHold && !isDeclinedRetire;
         const statusLabel = status === 'PROVIDER_DELETED'
             ? '上游已删除'
-            : (status === 'RETIRED'
-                ? '已退役'
-                : (status === 'CANCELLED'
-                    ? '已取消'
-                    : (!card.planType ? '待绑定' : (card.inUse ? '使用中' : '可复用'))));
-        const statusClass = ['PROVIDER_DELETED', 'RETIRED', 'CANCELLED'].includes(status)
+            : (isAmbiguousHold
+                ? '异常暂停'
+                : (isDeclinedRetire
+                    ? '拒卡停用'
+                    : (isExhaustedRetire
+                        ? '已用满'
+                        : (status === 'CANCELLED'
+                            ? '已取消'
+                            : (!card.planType ? '待绑定' : (card.inUse ? '使用中' : '可复用'))))));
+        const statusClass = status === 'PROVIDER_DELETED' || status === 'CANCELLED' || isDeclinedRetire
             ? 'status-failed'
-            : (!card.planType ? 'status-warning' : (card.inUse ? 'status-running' : 'status-success'));
+            : (isAmbiguousHold
+                ? 'status-warning'
+                : (isExhaustedRetire
+                    ? 'status-neutral'
+                    : (!card.planType ? 'status-warning' : (card.inUse ? 'status-running' : 'status-success'))));
+        const displayReason = retireReason
+            .replace(/^AMBIGUOUS_HOLD:\s*/i, '')
+            .replace(/^(PAYMENT_DECLINED|CARD_DECLINED):\s*/i, '');
+        const statusReasonHtml = (isDeclinedRetire || isAmbiguousHold) && displayReason
+            ? `<div class="orbitcard-retire-reason" title="${escapeHtml(retireReason)}">${escapeHtml(displayReason)}</div>`
+            : '';
 
         // 5. 充值记录（避免邮箱截断溢出，多条可折叠）
-        const histories = Array.isArray(card.recharges) ? card.recharges : [];
         let historyHtml = '<span class="orbitcard-muted-dash">暂无记录</span>';
         if (histories.length) {
             const isExpanded = orbitcardExpandedHistoryIds.has(cardId);
             const visibleItems = isExpanded ? histories : histories.slice(0, 2);
             const rowsHtml = visibleItems.map((item) => {
                 const email = item.accountEmail || '账号未返回';
-                return `<div class="orbitcard-history-row">
+                const rowTip = item.message ? ` title="${escapeHtml(item.message)}"` : '';
+                return `<div class="orbitcard-history-row"${rowTip}>
                     <div class="orbitcard-history-main">
                         <span class="orbitcard-history-email" title="${escapeHtml(email)}">${escapeHtml(email)}</span>
                         ${formatOrbitcardRechargeStatus(item.status)}
@@ -742,7 +764,7 @@ function renderOrbitcardUsageTable() {
             <td>${cardDetailsHtml}</td>
             <td>${planCellHtml}</td>
             <td>${balanceCellHtml}</td>
-            <td style="text-align:center;"><span class="status-badge ${statusClass}">${statusLabel}</span></td>
+            <td style="text-align:center;"><div class="orbitcard-status-cell"><span class="status-badge ${statusClass}"${retireReason ? ` title="${escapeHtml(retireReason)}"` : ''}>${statusLabel}</span>${statusReasonHtml}</div></td>
             <td>${historyHtml}</td>
             <td style="text-align:center;">${actionsHtml}</td>
         </tr>`;

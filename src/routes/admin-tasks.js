@@ -74,7 +74,10 @@ function createAdminTasksRouter({
                 return res.status(404).json({ success: false, message: '未找到该任务记录' });
             }
             const runtimeEntries = runtimeLog.tail(15000).filter((entry) => entry.jobKey === jobKey);
-            return res.json({ success: true, task, runtimeEntries });
+            const attempts = typeof store.listOrbitcardRechargesByJobKey === 'function'
+                ? await store.listOrbitcardRechargesByJobKey(jobKey)
+                : [];
+            return res.json({ success: true, task, runtimeEntries, attempts });
         } catch (error) {
             return res.status(500).json({ success: false, message: error.message });
         }

@@ -105,6 +105,7 @@ function createGptApiWorker({
         let failureDiagnostic = null;
         const failedOrbitcardIds = new Set();
         const failedLocalCardIds = new Set();
+        const swappedDeclinedCards = [];
 
         const recordClientFailureCooldown = async (tag = '') => {
             let cdkCooledDown = false;
@@ -126,12 +127,13 @@ function createGptApiWorker({
             return { cdkCooledDown, ipCooledDown, cooledDown };
         };
 
-        const releaseOrRetireCurrentCard = async ({ retire = false } = {}) => {
+        const releaseOrRetireCurrentCard = async ({ retire = false, reason = '' } = {}) => {
             if (reservedOrbitcard) {
                 const orbitcardId = reservedOrbitcard.orbitcard_id;
                 reservedOrbitcard = null;
                 if (retire) {
-                    await store.retireOrbitcardCard(orbitcardId).catch(() => { });
+                    const normalizedReason = String(reason || '').trim().slice(0, 255) || null;
+                    await store.retireOrbitcardCard(orbitcardId, normalizedReason).catch(() => { });
                 } else {
                     await store.releaseOrbitcardCard(orbitcardId).catch(() => { });
                 }
@@ -150,7 +152,7 @@ function createGptApiWorker({
 
         const setProgress = async (status, progress, message, extra = {}) => {
             const hasCaptcha = Object.prototype.hasOwnProperty.call(extra, 'captcha');
-            const { captcha, ...taskExtra } = extra;
+            const { captcha, broadcastMessage, ...taskExtra } = extra;
             if (hasCaptcha) {
                 if (captcha) activeTaskCaptchas.set(jobKey, captcha);
                 else activeTaskCaptchas.delete(jobKey);
@@ -169,7 +171,7 @@ function createGptApiWorker({
                 jobKey,
                 status,
                 progress,
-                message,
+                message: broadcastMessage !== undefined ? broadcastMessage : message,
                 cdkCode: cdk
             };
             if (hasCaptcha) update.captcha = captcha ?? null;
@@ -740,11 +742,17 @@ function createGptApiWorker({
                         await store.recordCardUsage(reservedCard.id);
                         await releaseOrRetireCurrentCard({ retire: false });
                     }
-                    await setProgress('success', 100, finalMessage, terminalRawExtra);
+                    const swapSummary = swappedDeclinedCards.length > 0
+                        ? `开通成功（已自动换卡重试 ${swappedDeclinedCards.length} 次：原卡 ${swappedDeclinedCards.map((last4) => `...${last4}`).join('、')} 被拒）`
+                        : finalMessage;
+                    await setProgress('success', 100, swapSummary, {
+                        ...terminalRawExtra,
+                        broadcastMessage: finalMessage
+                    });
                     if (orbitcardRechargeRecorded) {
                         await store.updateOrbitcardRecharge(activeRechargeJobKey, { status: 'success', orderId, message: finalMessage });
                     }
-                    notifyTaskOutcome({ event: 'success', email: accountEmail, planType, cdk, jobKey, message: finalMessage });
+                    notifyTaskOutcome({ event: 'success', email: accountEmail, planType, cdk, jobKey, message: swapSummary });
                     break;
                 }
 
@@ -761,7 +769,14 @@ function createGptApiWorker({
                     } else if (cardSource !== 'orbitcard' && Number.isInteger(activeCardId) && activeCardId > 0) {
                         failedLocalCardIds.add(activeCardId);
                     }
-                    await releaseOrRetireCurrentCard({ retire: true });
+                    const declinedCode = failureDiagnostic?.code && failureDiagnostic.code !== '未提供'
+                        ? failureDiagnostic.code
+                        : 'CARD_DECLINED';
+                    const declinedRetireReason = [declinedCode, failureDiagnostic?.reason]
+                        .filter(Boolean)
+                        .join(': ')
+                        .slice(0, 240);
+                    await releaseOrRetireCurrentCard({ retire: true, reason: declinedRetireReason });
                     if (orbitcardRechargeRecorded) {
                         await store.updateOrbitcardRecharge(activeRechargeJobKey, {
                             status: 'failed',
@@ -770,21 +785,24 @@ function createGptApiWorker({
                         });
                     }
                     const canSwapRetry = classification.allowCardSwap && attempt < MAX_CARD_SWAP_RETRIES;
+                    if (canSwapRetry) {
+                        swappedDeclinedCards.push(activeCardLast4 || '****');
+                    }
                     notifyTaskOutcome({
-                        event: 'failure',
+                        event: canSwapRetry ? 'card_swap_retry' : 'failure',
                         email: accountEmail,
                         planType,
                         cdk,
                         jobKey,
                         message: canSwapRetry
-                            ? `卡片 ...${activeCardLast4 || '****'} 支付被拒已退役，正在自动切换备用卡重试`
+                            ? `卡片 ...${activeCardLast4 || '****'} 支付被拒已标记拒卡停用，正在自动切换备用卡重试（第 ${attempt + 1}/${MAX_CARD_SWAP_RETRIES} 次）`
                             : classification.customerMessage,
                         diagnostic: failureDiagnostic
                     });
                     if (canSwapRetry) {
                         logTask(
                             jobKey,
-                            `卡片 ...${activeCardLast4 || '****'} 支付被拒（${failureDiagnostic?.reason || 'card_declined'}），已退役该卡并自动切换备用卡重试（第 ${attempt + 1}/${MAX_CARD_SWAP_RETRIES} 次）`,
+                            `卡片 ...${activeCardLast4 || '****'} 支付被拒（${failureDiagnostic?.reason || 'card_declined'}），已标记拒卡停用并自动切换备用卡重试（第 ${attempt + 1}/${MAX_CARD_SWAP_RETRIES} 次）`,
                             'warn'
                         );
                         await setProgress('running', 16, '支付通道切换中，正在自动重试...', { captcha: null });
@@ -833,7 +851,7 @@ function createGptApiWorker({
                     cdkCode: cdk,
                     reason: holdReason
                 });
-                await releaseOrRetireCurrentCard({ retire: true });
+                await releaseOrRetireCurrentCard({ retire: true, reason: `AMBIGUOUS_HOLD: ${String(holdReason || '订单状态不明待核对').slice(0, 210)}` });
                 await setProgress('failed', 99, finalMessage, terminalRawExtra);
                 if (orbitcardRechargeRecorded) {
                     await store.updateOrbitcardRecharge(activeRechargeJobKey, { status: 'failed', orderId, message: finalMessage });
@@ -933,7 +951,12 @@ function createGptApiWorker({
                 `第三方代充任务异常 [${catchClassification.category}${catchClassification.requiresManualHold ? '/转人工' : '/自动退回'}]: ${error.message}`,
                 'error'
             );
-            await releaseOrRetireCurrentCard({ retire: catchClassification.retireCard });
+            await releaseOrRetireCurrentCard({
+                retire: catchClassification.retireCard,
+                reason: catchClassification.retireCard
+                    ? `AMBIGUOUS_HOLD: ${String(error.message || '任务异常暂停待核对').slice(0, 210)}`
+                    : ''
+            });
             if (orbitcardRechargeRecorded) {
                 await store.updateOrbitcardRecharge(activeRechargeJobKey, { status: 'failed', message: error.message });
             }

@@ -232,6 +232,7 @@ async function ensureActiveSchema() {
     await ensureColumn('orbitcard_card_usage', 'card_holder', 'VARCHAR(255) NULL DEFAULT NULL');
     await ensureColumn('orbitcard_card_usage', 'product_code', 'VARCHAR(128) NULL DEFAULT NULL');
     await ensureColumn('orbitcard_card_usage', 'card_last4', 'VARCHAR(4) NULL DEFAULT NULL');
+    await ensureColumn('orbitcard_card_usage', 'retire_reason', 'VARCHAR(255) NULL DEFAULT NULL');
 
     await runQuery(`
         CREATE TABLE IF NOT EXISTS orbitcard_card_recharges (

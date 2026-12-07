@@ -9,6 +9,7 @@ const METADATA_REDACTION_OPTIONS = Object.freeze({ skipPanHeuristic: true });
 const EVENT_LABELS = {
     success: '✅ 开通成功',
     failure: '❌ 开通失败',
+    card_swap_retry: '⚠️ 卡片被拒，正在自动换卡重试',
     card_pool_empty: '⚠️ 卡池已耗尽',
     admin_login_success: '🔐 后台登录成功',
     admin_login_failed: '⛔ 后台登录失败',
@@ -29,7 +30,7 @@ function escapeHtml(text) {
 function formatTelegramMessage(event, { email, planType, planLabel, cdk, jobKey, message, diagnostic, ip, fingerprint, userAgent, method }) {
     const title = EVENT_LABELS[event] || '📢 系统通知';
     const lines = [title, ''];
-    const isTaskEvent = ['success', 'failure', 'card_pool_empty'].includes(event);
+    const isTaskEvent = ['success', 'failure', 'card_swap_retry', 'card_pool_empty'].includes(event);
 
     if (isTaskEvent || email) {
         lines.push(`账号: ${escapeHtml(email || '未识别')}`);
@@ -56,11 +57,15 @@ function formatTelegramMessage(event, { email, planType, planLabel, cdk, jobKey,
     if (jobKey) {
         lines.push(`任务: ${escapeHtml(jobKey)}`);
     }
-    const hasFailureDiagnostic = event === 'failure' && diagnostic && typeof diagnostic === 'object';
+    const hasFailureDiagnostic = (event === 'failure' || event === 'card_swap_retry') && diagnostic && typeof diagnostic === 'object';
     const diagnosticReason = hasFailureDiagnostic
         ? redactSensitiveText(diagnostic.reason, MAX_REASON_LENGTH)
         : '';
-    const detail = diagnosticReason || redactSensitiveText(message, 240);
+    const actionSummary = event === 'card_swap_retry' ? redactSensitiveText(message, 240) : '';
+    if (actionSummary) {
+        lines.push(`处理: ${escapeHtml(actionSummary)}`);
+    }
+    const detail = diagnosticReason || (event === 'card_swap_retry' ? '' : redactSensitiveText(message, 240));
     if (detail) {
         lines.push(`详情: ${escapeHtml(detail)}`);
     }
@@ -120,7 +125,7 @@ function shouldNotifyEvent(settings, event) {
     if (event === 'success') {
         return Boolean(settings.on_success);
     }
-    if (event === 'failure') {
+    if (event === 'failure' || event === 'card_swap_retry') {
         return Boolean(settings.on_failure);
     }
     if (event === 'card_pool_empty') {

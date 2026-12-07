@@ -691,8 +691,8 @@ describe('runGptApiWorker failure notification wiring', () => {
             releaseOrbitcardCard: async (cardId) => {
                 releasedCards.push(cardId);
             },
-            retireOrbitcardCard: async (cardId) => {
-                retiredCards.push(cardId);
+            retireOrbitcardCard: async (cardId, reason = null) => {
+                retiredCards.push({ cardId, reason });
                 const row = dbCards.get(cardId);
                 if (row) row.status = 'RETIRED';
             },
@@ -784,7 +784,9 @@ describe('runGptApiWorker failure notification wiring', () => {
             planType: 'plus'
         });
 
-        expect(retiredCards).toEqual([901]);
+        expect(retiredCards).toEqual([
+            expect.objectContaining({ cardId: 901, reason: expect.stringContaining('CARD_DECLINED') })
+        ]);
         expect(releasedCards).toEqual([902]);
         expect(dbCards.get(902).usageCount).toBe(1);
         expect(submitCalls.map((c) => c.idempotencyKey)).toEqual(['gpt-api-job-swap-ok', 'gpt-api-job-swap-ok-r1']);
@@ -794,8 +796,12 @@ describe('runGptApiWorker failure notification wiring', () => {
         ]);
         expect(holdRows).toHaveLength(0);
         expect(markedUnusedCdks).toHaveLength(0);
-        expect([...taskUpdates].reverse().find((u) => u.status === 'success')?.message).toBe('开通成功');
-        expect(notifications.map((n) => n.event)).toEqual(['failure', 'success']);
+        expect([...taskUpdates].reverse().find((u) => u.status === 'success')?.message)
+            .toBe('开通成功（已自动换卡重试 1 次：原卡 ...1111 被拒）');
+        expect([...broadcasts].reverse().find((u) => u.status === 'success')?.message)
+            .toBe('开通成功');
+        expect(notifications.map((n) => n.event)).toEqual(['card_swap_retry', 'success']);
+        expect(notifications[0].message).toContain('拒卡停用');
     });
 
     it('retires a declined Orbitcard card and rolls back CDK without manual hold when no backup card is available', async () => {
@@ -847,8 +853,8 @@ describe('runGptApiWorker failure notification wiring', () => {
             createOrbitcardRecharge: async () => true,
             updateOrbitcardRecharge: async () => null,
             releaseOrbitcardCard: async () => null,
-            retireOrbitcardCard: async (cardId) => {
-                retiredCards.push(cardId);
+            retireOrbitcardCard: async (cardId, reason = null) => {
+                retiredCards.push({ cardId, reason });
                 const row = dbCards.get(cardId);
                 if (row) row.status = 'RETIRED';
             },
@@ -916,10 +922,12 @@ describe('runGptApiWorker failure notification wiring', () => {
             planType: 'plus'
         });
 
-        expect(retiredCards).toEqual([901]);
+        expect(retiredCards).toEqual([
+            expect.objectContaining({ cardId: 901, reason: expect.stringContaining('订阅上限') })
+        ]);
         expect(holdRows).toHaveLength(0);
         expect(markedUnusedCdks).toEqual(['KC-SWAP-EMPTY']);
-        expect(notifications.map((n) => n.event)).toEqual(['failure', 'card_pool_empty']);
+        expect(notifications.map((n) => n.event)).toEqual(['card_swap_retry', 'card_pool_empty']);
         expect([...taskUpdates].reverse().find((u) => u.status === 'failed')?.message)
             .toContain('暂无备用卡');
     });

@@ -97,14 +97,17 @@ async function releaseOrbitcardCard(cardId) {
     );
 }
 
-async function retireOrbitcardCard(cardId) {
+async function retireOrbitcardCard(cardId, reason = null) {
     const id = Number(cardId);
     if (!Number.isInteger(id) || id <= 0) return;
+    const normalizedReason = reason == null ? '' : String(reason).trim().slice(0, 255);
     await runExecute(
         `UPDATE orbitcard_card_usage
-         SET status = 'RETIRED', in_use = 0, locked_at = NULL, locked_by = NULL
+         SET status = 'RETIRED',
+             retire_reason = COALESCE(?, retire_reason),
+             in_use = 0, locked_at = NULL, locked_by = NULL
          WHERE card_id = ?`,
-        [id]
+        [normalizedReason || null, id]
     );
 }
 
@@ -113,7 +116,7 @@ async function restoreOrbitcardCard(cardId) {
     if (!Number.isInteger(id) || id <= 0) return false;
     const result = await runExecute(
         `UPDATE orbitcard_card_usage
-         SET status = 'ACTIVE', in_use = 0, locked_at = NULL, locked_by = NULL,
+         SET status = 'ACTIVE', retire_reason = NULL, in_use = 0, locked_at = NULL, locked_by = NULL,
              cooldown_until = NULL
          WHERE card_id = ?
            AND usage_count < max_usage_count`,
@@ -328,6 +331,7 @@ async function listOrbitcardUsage(limit = 200, offset = 0, filters = {}) {
         `SELECT cu.card_id, cu.usage_count, cu.plan_type, cu.max_usage_count, cu.initial_amount,
                 cu.provider_balance, cu.provider_balance_currency, cu.provider_status, cu.provider_balance_updated_at,
                 cu.card_number, cu.card_expiry, cu.card_cvc, cu.card_holder, cu.product_code, cu.card_last4,
+                cu.retire_reason,
                 cu.daily_usage_count, cu.cooldown_until, cu.in_use, cu.locked_at, cu.locked_by,
                 cu.last_used_at, cu.status, cu.created_at, cu.updated_at
          FROM orbitcard_card_usage cu
@@ -403,9 +407,42 @@ async function listOrbitcardUsage(limit = 200, offset = 0, filters = {}) {
         lockedBy: row.locked_by || null,
         lastUsedAt: row.last_used_at || null,
         status: row.status || 'ACTIVE',
+        retireReason: row.retire_reason || '',
         createdAt: row.created_at,
         updatedAt: row.updated_at,
         recharges: historyByCard.get(String(row.card_id)) || []
+    }));
+}
+
+async function listOrbitcardRechargesByJobKey(jobKey) {
+    const key = String(jobKey || '').trim();
+    if (!key) return [];
+    const rows = await runQuery(
+        `SELECT id, card_id, job_key, plan_type, card_last4, account_email,
+                use_number, max_usage_count, initial_amount, order_id, status, message,
+                created_at, updated_at
+         FROM orbitcard_card_recharges
+         WHERE job_key = ?
+            OR job_key LIKE CONCAT(?, '-r%')
+         ORDER BY id ASC`,
+        [key, key]
+    );
+    return rows.map((row, idx) => ({
+        id: Number(row.id),
+        attemptNumber: idx + 1,
+        isSwapRetry: String(row.job_key || '') !== key,
+        cardId: Number(row.card_id),
+        jobKey: String(row.job_key || ''),
+        planType: row.plan_type || 'plus',
+        cardLast4: row.card_last4 || '',
+        accountEmail: row.account_email || '',
+        useNumber: Number(row.use_number || 0),
+        maxUsageCount: Number(row.max_usage_count || 1),
+        orderId: row.order_id || '',
+        status: row.status || 'running',
+        message: row.message || '',
+        createdAt: row.created_at,
+        updatedAt: row.updated_at
     }));
 }
 
@@ -663,6 +700,7 @@ module.exports = {
     countOrbitcardUsage,
     getOrbitcardUsageSummary,
     listOrbitcardUsage,
+    listOrbitcardRechargesByJobKey,
     getOrbitcardCardMetaByIds,
     syncOrbitcardCards,
     updateOrbitcardCardBalance,
