@@ -68,6 +68,52 @@ async function createTaskLog({ tokenPreview, sessionPayload, cdkCode, phone, car
     return { jobKey, displayTime };
 }
 
+async function createArchivedAttemptTaskLog({
+    jobKey,
+    tokenPreview,
+    cdkCode,
+    phone = null,
+    cardLast4 = null,
+    status = 'failed',
+    message = '',
+    progress = 99,
+    createdAt = null,
+    displayTime = null,
+    gptApiOrderId = null,
+    gptApiTaskId = null,
+    gptApiRaw = null
+}) {
+    const key = String(jobKey || '').trim();
+    if (!key) return null;
+    const ts = createdAt ? new Date(createdAt) : new Date();
+    const safeTs = Number.isNaN(ts.getTime()) ? new Date() : ts;
+    const safeDisplayTime = displayTime || formatTaskDisplayTime(safeTs);
+
+    await runExecute(
+        `INSERT IGNORE INTO task_logs (
+            job_key, token_preview, session_payload, cdk_code, phone, card_last4,
+            status, message, progress, display_time, raw_output,
+            gpt_api_order_id, gpt_api_task_id, gpt_api_raw, created_at
+        ) VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?)`,
+        [
+            key,
+            String(tokenPreview || '-'),
+            cdkCode || null,
+            phone || null,
+            cardLast4 || null,
+            String(status || 'failed'),
+            String(message || '').slice(0, 1000) || null,
+            Number(progress || 0),
+            safeDisplayTime,
+            gptApiOrderId || null,
+            gptApiTaskId || null,
+            gptApiRaw || null,
+            safeTs
+        ]
+    );
+    return { jobKey: key, displayTime: safeDisplayTime };
+}
+
 async function getTaskStatus(jobKey) {
     const rows = await runQuery(
         `SELECT status, message, progress, raw_output, cdk_code, phone, card_last4,
@@ -160,8 +206,38 @@ async function updateTaskLog(jobKey, {
     gptApiTaskId,
     gptApiRaw,
     gptApiTopupCode,
-    gptApiCaptcha
+    gptApiCaptcha,
+    resetForRetry = false
 }) {
+    if (resetForRetry) {
+        const now = new Date();
+        const displayTime = formatTaskDisplayTime(now);
+        await runExecute(
+            `UPDATE task_logs
+             SET status = ?,
+                 message = COALESCE(?, message),
+                 progress = ?,
+                 display_time = ?,
+                 created_at = ?,
+                 card_last4 = NULL,
+                 gpt_api_order_id = NULL,
+                 gpt_api_task_id = NULL,
+                 gpt_api_raw = NULL,
+                 gpt_api_captcha = COALESCE(?, gpt_api_captcha)
+             WHERE job_key = ?`,
+            [
+                String(status),
+                message || null,
+                progress == null ? 16 : Number(progress),
+                displayTime,
+                now,
+                gptApiCaptcha || null,
+                String(jobKey)
+            ]
+        );
+        return;
+    }
+
     await runExecute(
         `UPDATE task_logs
          SET status = ?,
@@ -526,6 +602,7 @@ module.exports = {
     buildDailyTrendSeries,
     listAdminTaskLogs,
     createTaskLog,
+    createArchivedAttemptTaskLog,
     getTaskStatus,
     getAdminTaskLogDetail,
     getRunningTaskByCdk,

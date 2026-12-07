@@ -417,6 +417,7 @@ async function listOrbitcardUsage(limit = 200, offset = 0, filters = {}) {
 async function listOrbitcardRechargesByJobKey(jobKey) {
     const key = String(jobKey || '').trim();
     if (!key) return [];
+    const baseKey = key.replace(/-a\d+$/, '');
     const rows = await runQuery(
         `SELECT id, card_id, job_key, plan_type, card_last4, account_email,
                 use_number, max_usage_count, initial_amount, order_id, status, message,
@@ -425,12 +426,12 @@ async function listOrbitcardRechargesByJobKey(jobKey) {
          WHERE job_key = ?
             OR job_key LIKE CONCAT(?, '-r%')
          ORDER BY id ASC`,
-        [key, key]
+        [baseKey, baseKey]
     );
     return rows.map((row, idx) => ({
         id: Number(row.id),
         attemptNumber: idx + 1,
-        isSwapRetry: String(row.job_key || '') !== key,
+        isSwapRetry: String(row.job_key || '') !== baseKey,
         cardId: Number(row.card_id),
         jobKey: String(row.job_key || ''),
         planType: row.plan_type || 'plus',

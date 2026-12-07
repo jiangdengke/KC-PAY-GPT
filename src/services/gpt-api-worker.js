@@ -218,6 +218,7 @@ function createGptApiWorker({
             const cardSource = String(cfg.card_source || 'local').trim().toLowerCase();
 
             for (let attempt = 0; attempt <= MAX_CARD_SWAP_RETRIES; attempt += 1) {
+                const attemptStartedAt = new Date();
                 reservedCard = null;
                 reservedOrbitcard = null;
                 orbitcardRechargeRecorded = false;
@@ -800,12 +801,34 @@ function createGptApiWorker({
                         diagnostic: failureDiagnostic
                     });
                     if (canSwapRetry) {
+                        const attemptJobKey = `${jobKey}-a${attempt + 1}`;
+                        const archivedMessage = `卡片 ...${activeCardLast4 || '****'} 支付被拒，已标记拒卡停用并自动换卡重试${failureDiagnostic?.reason ? `（${failureDiagnostic.reason}）` : ''}`;
+                        if (typeof store.createArchivedAttemptTaskLog === 'function') {
+                            await store.createArchivedAttemptTaskLog({
+                                jobKey: attemptJobKey,
+                                tokenPreview: accountEmail || `${String(token || '').slice(0, 12)}...`,
+                                cdkCode: cdk,
+                                cardLast4: activeCardLast4 || null,
+                                status: 'failed',
+                                message: archivedMessage,
+                                progress: 99,
+                                createdAt: attemptStartedAt,
+                                gptApiOrderId: orderId || null,
+                                gptApiTaskId: taskId || null,
+                                gptApiRaw: terminalRawExtra.gptApiRaw || null
+                            }).catch((archiveError) => {
+                                logger.warn(`[GPT API Task] 归档失败尝试记录失败: ${archiveError.message}`);
+                            });
+                        }
                         logTask(
                             jobKey,
-                            `卡片 ...${activeCardLast4 || '****'} 支付被拒（${failureDiagnostic?.reason || 'card_declined'}），已标记拒卡停用并自动切换备用卡重试（第 ${attempt + 1}/${MAX_CARD_SWAP_RETRIES} 次）`,
+                            `卡片 ...${activeCardLast4 || '****'} 支付被拒（${failureDiagnostic?.reason || 'card_declined'}），已写入失败任务 ${attemptJobKey}、标记拒卡停用并自动切换备用卡重试（第 ${attempt + 1}/${MAX_CARD_SWAP_RETRIES} 次）`,
                             'warn'
                         );
-                        await setProgress('running', 16, '支付通道切换中，正在自动重试...', { captcha: null });
+                        await setProgress('running', 16, '支付通道切换中，正在自动重试...', {
+                            captcha: null,
+                            resetForRetry: true
+                        });
                         continue;
                     }
                     finalMessage = classification.customerMessage;

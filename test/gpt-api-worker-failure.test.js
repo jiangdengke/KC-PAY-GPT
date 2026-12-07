@@ -639,6 +639,7 @@ describe('runGptApiWorker failure notification wiring', () => {
         const retiredCards = [];
         const releasedCards = [];
         const rechargeCreates = [];
+        const archivedAttempts = [];
         const submitCalls = [];
 
         const dbCards = new Map([
@@ -697,6 +698,10 @@ describe('runGptApiWorker failure notification wiring', () => {
                 if (row) row.status = 'RETIRED';
             },
             updateTaskLog: async (_jobKey, update) => taskUpdates.push({ ...update }),
+            createArchivedAttemptTaskLog: async (input) => {
+                archivedAttempts.push({ ...input });
+                return input;
+            },
             createActivationManualHold: async (input) => {
                 holdRows.push(input);
                 return input;
@@ -800,6 +805,16 @@ describe('runGptApiWorker failure notification wiring', () => {
             .toBe('开通成功（已自动换卡重试 1 次：原卡 ...1111 被拒）');
         expect([...broadcasts].reverse().find((u) => u.status === 'success')?.message)
             .toBe('开通成功');
+        expect(archivedAttempts).toHaveLength(1);
+        expect(archivedAttempts[0]).toMatchObject({
+            jobKey: 'job-swap-ok-a1',
+            cdkCode: 'KC-SWAP-OK',
+            cardLast4: '1111',
+            status: 'failed',
+            gptApiOrderId: 'ord-swap-1'
+        });
+        expect(archivedAttempts[0].message).toContain('...1111 支付被拒');
+        expect(taskUpdates.some((u) => u.resetForRetry === true && u.status === 'running')).toBe(true);
         expect(notifications.map((n) => n.event)).toEqual(['card_swap_retry', 'success']);
         expect(notifications[0].message).toContain('拒卡停用');
     });
