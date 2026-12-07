@@ -2,6 +2,7 @@
          * Enterprise Blue SaaS Theme — 后台控制台
          * ============================================================ */
         :root {
+            color-scheme: light;
             --sidebar-width: 260px;
 
             /* 主色 */
@@ -40,6 +41,16 @@
             --warning-soft: #fffbeb;
             --info: #0ea5e9;
             --info-soft: #f0f9ff;
+
+            /* KPI 强调色 */
+            --kpi-green: #059669;
+            --kpi-emerald: #15803d;
+            --kpi-blue: #1d4ed8;
+            --kpi-purple: #6d28d9;
+            --kpi-amber: #b45309;
+            --kpi-pink: #be185d;
+            --kpi-teal: #0f766e;
+            --kpi-red: #dc2626;
 
             /* 阴影 */
             --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
@@ -3615,4 +3626,281 @@
             line-height: 1.45;
             color: var(--text-secondary);
             word-break: break-word;
+        }
+
+        /* ============================================================
+         * Dark Mode Theme — 管理员后台深色主题
+         * ============================================================ */
+        :root[data-theme="dark"] {
+            color-scheme: dark;
+
+            --primary: #3b82f6;
+            --primary-hover: #60a5fa;
+            --primary-soft: rgba(59, 130, 246, 0.16);
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.28);
+
+            --bg-page: #0a0f1d;
+            --bg-dark: #0a0f1d;
+            --bg-secondary: #10182b;
+            --sidebar-bg: #0f172a;
+            --card-bg: #131c31;
+            --surface: #131c31;
+            --surface-soft: #18233a;
+            --surface-hover: #1e2c48;
+            --border: #24334f;
+            --glass-border: #24334f;
+            --border-strong: #334668;
+            --divider: #1d2a44;
+
+            --text-main: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-dim: #94a3b8;
+            --text-muted: #64748b;
+
+            --success: #10b981;
+            --success-soft: rgba(16, 185, 129, 0.14);
+            --error: #ef4444;
+            --error-soft: rgba(239, 68, 68, 0.15);
+            --warning: #f59e0b;
+            --warning-soft: rgba(245, 158, 11, 0.14);
+            --info: #38bdf8;
+            --info-soft: rgba(14, 165, 233, 0.15);
+
+            --kpi-green: #34d399;
+            --kpi-emerald: #4ade80;
+            --kpi-blue: #60a5fa;
+            --kpi-purple: #c084fc;
+            --kpi-amber: #fbbf24;
+            --kpi-pink: #f472b6;
+            --kpi-teal: #2dd4bf;
+            --kpi-red: #f87171;
+
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+            --shadow: 0 6px 20px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.35);
+            --shadow-focus: 0 0 0 4px rgba(59, 130, 246, 0.28);
+        }
+
+        :root[data-theme="dark"] .bg-glow {
+            background:
+                radial-gradient(circle at 0% 0%, rgba(59, 130, 246, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 100% 100%, rgba(14, 165, 233, 0.10) 0%, transparent 45%);
+        }
+
+        :root[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
+        :root[data-theme="dark"] select,
+        :root[data-theme="dark"] textarea,
+        :root[data-theme="dark"] .asset-input,
+        :root[data-theme="dark"] .import-textarea {
+            background: #0d1526;
+            color: var(--text-main);
+            border-color: var(--border);
+        }
+
+        :root[data-theme="dark"] input::placeholder,
+        :root[data-theme="dark"] textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        :root[data-theme="dark"] .toggle-switch,
+        :root[data-theme="dark"] .readonly-switch {
+            background: #334155;
+        }
+
+        :root[data-theme="dark"] .toggle-input:checked + .toggle-switch,
+        :root[data-theme="dark"] .readonly-switch.active {
+            background: var(--success);
+        }
+
+        :root[data-theme="dark"] .toggle-switch::after,
+        :root[data-theme="dark"] .readonly-switch::after {
+            background: #f8fafc;
+        }
+
+        :root[data-theme="dark"] .btn-secondary:hover:not(:disabled),
+        :root[data-theme="dark"] .btn-success:hover:not(:disabled) {
+            background: var(--primary-soft);
+            color: #93c5fd;
+            border-color: rgba(96, 165, 250, 0.4);
+        }
+
+        :root[data-theme="dark"] .btn-danger,
+        :root[data-theme="dark"] .btn-delete {
+            background: var(--error-soft);
+            color: #fca5a5;
+            border-color: rgba(239, 68, 68, 0.36);
+        }
+
+        :root[data-theme="dark"] .btn-danger:hover:not(:disabled),
+        :root[data-theme="dark"] .btn-delete:hover:not(:disabled) {
+            background: #dc2626;
+            color: #ffffff;
+            border-color: #dc2626;
+        }
+
+        :root[data-theme="dark"] .status-success,
+        :root[data-theme="dark"] .dashboard-pill--ok,
+        :root[data-theme="dark"] .stat-rate-badge,
+        :root[data-theme="dark"] .task-success-rate-pill.is-good,
+        :root[data-theme="dark"] .message-success {
+            background: var(--success-soft);
+            color: #6ee7b7 !important;
+            border-color: rgba(16, 185, 129, 0.36) !important;
+        }
+
+        :root[data-theme="dark"] .status-failed,
+        :root[data-theme="dark"] .dashboard-pill--danger,
+        :root[data-theme="dark"] .task-success-rate-pill.is-bad,
+        :root[data-theme="dark"] .message-error {
+            background: var(--error-soft);
+            color: #fca5a5 !important;
+            border-color: rgba(239, 68, 68, 0.36) !important;
+        }
+
+        :root[data-theme="dark"] .status-warning,
+        :root[data-theme="dark"] .dashboard-pill--warn,
+        :root[data-theme="dark"] .stat-rate-badge--amber,
+        :root[data-theme="dark"] .task-success-rate-pill.is-warn,
+        :root[data-theme="dark"] .message-warning {
+            background: var(--warning-soft);
+            color: #fcd34d !important;
+            border-color: rgba(245, 158, 11, 0.38) !important;
+        }
+
+        :root[data-theme="dark"] .status-running,
+        :root[data-theme="dark"] .stat-rate-badge--blue,
+        :root[data-theme="dark"] .message-info {
+            background: var(--primary-soft);
+            color: #93c5fd !important;
+            border-color: rgba(96, 165, 250, 0.38) !important;
+        }
+
+        :root[data-theme="dark"] .stat-rate-badge--purple {
+            background: rgba(168, 85, 247, 0.18);
+            color: #d8b4fe !important;
+            border-color: rgba(168, 85, 247, 0.36) !important;
+        }
+
+        :root[data-theme="dark"] .orbitcard-quick-tab.is-active,
+        :root[data-theme="dark"] .admin-switcher-tab.is-active {
+            background: var(--primary-soft);
+            color: #93c5fd;
+            border-color: rgba(96, 165, 250, 0.45);
+        }
+
+        :root[data-theme="dark"] .orbitcard-mode-banner,
+        :root[data-theme="dark"] .cdk-cooldown-banner {
+            background: rgba(245, 158, 11, 0.12);
+            border-color: rgba(245, 158, 11, 0.35);
+            color: #fde68a;
+        }
+
+        :root[data-theme="dark"] .cdk-cooldown-chip {
+            background: var(--card-bg);
+            border-color: rgba(245, 158, 11, 0.38);
+            color: var(--text-main);
+        }
+
+        :root[data-theme="dark"] .cdk-cooldown-mins {
+            color: #fcd34d;
+        }
+
+        :root[data-theme="dark"] .btn-unlock-cooldown {
+            background: rgba(245, 158, 11, 0.16);
+            border-color: rgba(245, 158, 11, 0.45);
+            color: #fcd34d;
+        }
+
+        :root[data-theme="dark"] .btn-unlock-cooldown:hover {
+            background: rgba(245, 158, 11, 0.28);
+            border-color: #f59e0b;
+            color: #fef3c7;
+        }
+
+        :root[data-theme="dark"] .orbitcard-retire-reason {
+            color: #fca5a5;
+        }
+
+        :root[data-theme="dark"] .orbitcard-mode-badge {
+            background: rgba(245, 158, 11, 0.20);
+            color: #fcd34d;
+        }
+
+        :root[data-theme="dark"] .orbitcard-balance-value.is-low,
+        :root[data-theme="dark"] .orbitcard-balance-err {
+            color: #fca5a5;
+        }
+
+        :root[data-theme="dark"] .stat-card--clickable:hover,
+        :root[data-theme="dark"] .recent-task-item:hover {
+            border-color: rgba(96, 165, 250, 0.45);
+        }
+
+        :root[data-theme="dark"] .stat-card--warn {
+            border-color: rgba(245, 158, 11, 0.48);
+            background: linear-gradient(180deg, rgba(245, 158, 11, 0.12) 0%, var(--card-bg) 65%);
+        }
+
+        :root[data-theme="dark"] .recent-task-sub code,
+        :root[data-theme="dark"] .cdk-copy code,
+        :root[data-theme="dark"] code {
+            color: #93c5fd;
+            background: rgba(59, 130, 246, 0.14);
+        }
+
+        :root[data-theme="dark"] .task-attempt-item {
+            background: var(--card-bg);
+            border-color: var(--divider);
+        }
+
+        :root[data-theme="dark"] .task-attempt-item.is-failed {
+            background: rgba(239, 68, 68, 0.08);
+            border-left-color: #ef4444;
+        }
+
+        :root[data-theme="dark"] .task-log-step.done .task-log-step-status {
+            color: #6ee7b7;
+            border-color: rgba(16, 185, 129, 0.36);
+        }
+
+        :root[data-theme="dark"] .task-log-step.error .task-log-step-status {
+            color: #fca5a5;
+            border-color: rgba(239, 68, 68, 0.36);
+        }
+
+        :root[data-theme="dark"] .task-log-step.current .task-log-step-status {
+            color: #93c5fd;
+            border-color: rgba(96, 165, 250, 0.36);
+        }
+
+        :root[data-theme="dark"] #totp_setup_box {
+            border-color: rgba(96, 165, 250, 0.35) !important;
+        }
+
+        :root[data-theme="dark"] #totp_qr_img {
+            padding: 8px;
+            background: #ffffff;
+        }
+
+        :root[data-theme="dark"] .screenshot-modal-overlay,
+        :root[data-theme="dark"] .admin-confirm-overlay {
+            background: rgba(2, 6, 23, 0.72);
+        }
+
+        :root[data-theme="dark"] .progress-track {
+            background: #24334f !important;
+        }
+
+        :root[data-theme="dark"] .trend-bar-track {
+            background: rgba(148, 163, 184, 0.12);
+        }
+
+        :root[data-theme="dark"] .theme-nav-toggle {
+            color: #fbbf24;
+        }
+
+        :root[data-theme="dark"] .theme-nav-toggle:hover {
+            background: rgba(251, 191, 36, 0.12);
+            color: #fde68a;
         }

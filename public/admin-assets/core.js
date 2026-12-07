@@ -6,7 +6,8 @@
    formatDurationText, formatTimeShort, startUptimeTicker, renderStatus, showMessage,
    showAdminConfirm, closeAdminConfirm, copyText, copyTextToClipboard, downloadTextFile,
    getPageItems, getPaginationItems, renderPagination, closeFilterMenus, toggleFilterMenu,
-   selectFilter, toggleSelection, pruneSelection, shortenJobKey, ensureAdminSession */
+   selectFilter, toggleSelection, pruneSelection, shortenJobKey, ensureAdminSession,
+   toggleAdminTheme, updateAdminThemeToggle */
 'use strict';
 
 const TOKEN_KEY = 'plus_admin_token';
@@ -73,8 +74,20 @@ function formatPlanLabel(planType) {
     return PLAN_LABELS[key] || (key ? `未知套餐 (${key})` : '未识别');
 }
 
+const PLAN_COLORS_DARK = Object.freeze({
+    plus: ['#93c5fd', 'rgba(59, 130, 246, 0.20)'],
+    pro100: ['#c4b5fd', 'rgba(139, 92, 246, 0.22)'],
+    pro200: ['#f0abfc', 'rgba(192, 38, 211, 0.22)'],
+    pro500: ['#f9a8d4', 'rgba(219, 39, 119, 0.22)'],
+    pro_5x: ['#c4b5fd', 'rgba(139, 92, 246, 0.22)'],
+    pro_20x: ['#f9a8d4', 'rgba(236, 72, 153, 0.22)']
+});
+
 function getPlanColors(planType) {
-    return PLAN_COLORS[String(planType || '').trim().toLowerCase()] || ['#64748b', 'rgba(100, 116, 139, 0.12)'];
+    const key = String(planType || '').trim().toLowerCase();
+    const isDark = document.documentElement.dataset.theme === 'dark';
+    const map = isDark ? PLAN_COLORS_DARK : PLAN_COLORS;
+    return map[key] || (isDark ? ['#cbd5e1', 'rgba(148, 163, 184, 0.18)'] : ['#64748b', 'rgba(100, 116, 139, 0.12)']);
 }
 
 function escapeHtml(str) {
@@ -469,3 +482,44 @@ function shortenJobKey(jobKey) {
     const parts = value.split('-');
     return parts.length > 1 ? parts[1] : value.slice(-8);
 }
+
+function updateAdminThemeToggle() {
+    const el = document.getElementById('admin_theme_toggle');
+    if (!el) return;
+    const isDark = document.documentElement.dataset.theme === 'dark';
+    el.innerHTML = isDark
+        ? '<i data-lucide="sun"></i><span id="admin_theme_toggle_label">浅色模式</span>'
+        : '<i data-lucide="moon"></i><span id="admin_theme_toggle_label">深色模式</span>';
+    el.setAttribute('aria-label', isDark ? '切换为浅色模式' : '切换为深色模式');
+    if (typeof lucide !== 'undefined' && lucide.createIcons) {
+        lucide.createIcons();
+    }
+}
+
+function applyAdminTheme(theme, persist = false) {
+    const mode = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = mode;
+    if (persist) {
+        try { localStorage.setItem('kc_theme', mode); } catch (_) { /* ignore */ }
+    }
+    updateAdminThemeToggle();
+}
+
+function toggleAdminTheme() {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    applyAdminTheme(next, true);
+}
+
+(function initAdminTheme() {
+    const media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    const current = document.documentElement.dataset.theme || (media?.matches ? 'dark' : 'light');
+    applyAdminTheme(current, false);
+    media?.addEventListener?.('change', (event) => {
+        try {
+            const saved = localStorage.getItem('kc_theme');
+            if (saved !== 'dark' && saved !== 'light') {
+                applyAdminTheme(event.matches ? 'dark' : 'light', false);
+            }
+        } catch (_) { /* ignore */ }
+    });
+})();

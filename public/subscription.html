@@ -12,7 +12,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=20261127-front-polish">
+    <link rel="stylesheet" href="/style.css?v=20261207-dark-mode">
+    <script>(function(){try{var s=localStorage.getItem('kc_theme');var d=s==='dark'||(s!=='light'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';}catch(_){}})();</script>
 </head>
 
 <body class="recharge-page subscription-page">
@@ -22,7 +23,14 @@
         <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M12 17V7"/><path d="M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8"/><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"/></symbol>
         <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
         <symbol id="i-external-link" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
     </svg>
+
+    <button type="button" id="themeToggleBtn" class="theme-toggle-btn" aria-label="切换深浅色模式" title="切换深浅色模式">
+        <svg class="icon" aria-hidden="true"><use id="themeToggleIcon" href="#i-moon"></use></svg>
+        <span id="themeToggleText">深色</span>
+    </button>
 
     <div class="page-shell">
         <header class="site-hero compact-hero">
@@ -371,6 +379,34 @@
                 showStatus('复制失败，请手动选中复制', 'error');
             }
         });
+
+        (function initThemeToggle() {
+            const btn = document.getElementById('themeToggleBtn');
+            const iconUse = document.getElementById('themeToggleIcon');
+            const label = document.getElementById('themeToggleText');
+            const media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+            const apply = (theme, persist) => {
+                const mode = theme === 'dark' ? 'dark' : 'light';
+                document.documentElement.dataset.theme = mode;
+                if (persist) {
+                    try { localStorage.setItem('kc_theme', mode); } catch (_) { /* ignore */ }
+                }
+                if (iconUse) iconUse.setAttribute('href', mode === 'dark' ? '#i-sun' : '#i-moon');
+                if (label) label.textContent = mode === 'dark' ? '浅色' : '深色';
+                if (btn) btn.setAttribute('aria-label', mode === 'dark' ? '切换为浅色模式' : '切换为深色模式');
+            };
+            apply(document.documentElement.dataset.theme || (media?.matches ? 'dark' : 'light'), false);
+            btn?.addEventListener('click', () => {
+                const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+                apply(next, true);
+            });
+            media?.addEventListener?.('change', (event) => {
+                try {
+                    const saved = localStorage.getItem('kc_theme');
+                    if (saved !== 'dark' && saved !== 'light') apply(event.matches ? 'dark' : 'light', false);
+                } catch (_) { /* ignore */ }
+            });
+        })();
 
         checkBtn.addEventListener('click', checkSubscription);
     </script>

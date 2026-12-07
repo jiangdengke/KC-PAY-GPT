@@ -666,8 +666,11 @@ function renderDashboardOverview(data) {
     setText('stat_task_breakdown', `失败 ${failedTasks} · 进行中 ${runningTasks}`);
 
     const rateColor = successRate === null
+        ? 'var(--text-dim)'
+        : (successRate >= 90 ? 'var(--kpi-green)' : (successRate >= 70 ? 'var(--kpi-amber)' : 'var(--kpi-red)'));
+    const rateBarColor = successRate === null
         ? '#64748b'
-        : (successRate >= 90 ? '#059669' : (successRate >= 70 ? '#d97706' : '#dc2626'));
+        : (successRate >= 90 ? '#10b981' : (successRate >= 70 ? '#f59e0b' : '#ef4444'));
     const rateEl = document.getElementById('stat_success_rate');
     if (rateEl) {
         rateEl.innerText = formatRate(successRate);
@@ -676,7 +679,7 @@ function renderDashboardOverview(data) {
     const rateBar = document.getElementById('stat_success_rate_bar');
     if (rateBar) {
         rateBar.style.width = `${successRate === null ? 0 : Math.min(100, Math.max(0, Number(successRate)))}%`;
-        rateBar.style.background = rateColor;
+        rateBar.style.background = rateBarColor;
     }
     setText('stat_success_rate_badge', `${successTasks}/${settledTasks}`);
     setText('stat_success_rate_meta', `近 7 天 ${formatRate(last7dRate)} · 今日 ${formatRate(todayRate)}`);

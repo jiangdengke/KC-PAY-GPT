@@ -11,14 +11,22 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=20261127-front-polish">
+    <link rel="stylesheet" href="/style.css?v=20261207-dark-mode">
+    <script>(function(){try{var s=localStorage.getItem('kc_theme');var d=s==='dark'||(s!=='light'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';}catch(_){}})();</script>
 </head>
 <body class="login-page">
     <svg class="icon-sprite" aria-hidden="true" focusable="false">
         <!-- Lucide v1.56.0 (ISC) -->
         <symbol id="i-zap" viewBox="0 0 24 24"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z"/></symbol>
         <symbol id="i-lock-keyhole" viewBox="0 0 24 24"><circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
     </svg>
+
+    <button type="button" id="themeToggleBtn" class="theme-toggle-btn" aria-label="切换深浅色模式" title="切换深浅色模式">
+        <svg class="icon" aria-hidden="true"><use id="themeToggleIcon" href="#i-moon"></use></svg>
+        <span id="themeToggleText">深色</span>
+    </button>
 
     <div class="login-shell">
         <div class="login-brand">
@@ -294,6 +302,34 @@
         document.getElementById('backBtn').addEventListener('click', () => showStep('login'));
         document.getElementById('password').addEventListener('keydown', (e) => { if (e.key === 'Enter') login(); });
         document.getElementById('code').addEventListener('keydown', (e) => { if (e.key === 'Enter') verify2fa(); });
+
+        (function initThemeToggle() {
+            const btn = document.getElementById('themeToggleBtn');
+            const iconUse = document.getElementById('themeToggleIcon');
+            const label = document.getElementById('themeToggleText');
+            const media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+            const apply = (theme, persist) => {
+                const mode = theme === 'dark' ? 'dark' : 'light';
+                document.documentElement.dataset.theme = mode;
+                if (persist) {
+                    try { localStorage.setItem('kc_theme', mode); } catch (_) { /* ignore */ }
+                }
+                if (iconUse) iconUse.setAttribute('href', mode === 'dark' ? '#i-sun' : '#i-moon');
+                if (label) label.textContent = mode === 'dark' ? '浅色' : '深色';
+                if (btn) btn.setAttribute('aria-label', mode === 'dark' ? '切换为浅色模式' : '切换为深色模式');
+            };
+            apply(document.documentElement.dataset.theme || (media?.matches ? 'dark' : 'light'), false);
+            btn?.addEventListener('click', () => {
+                const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+                apply(next, true);
+            });
+            media?.addEventListener?.('change', (event) => {
+                try {
+                    const saved = localStorage.getItem('kc_theme');
+                    if (saved !== 'dark' && saved !== 'light') apply(event.matches ? 'dark' : 'light', false);
+                } catch (_) { /* ignore */ }
+            });
+        })();
 
         document.getElementById('email')?.focus();
         verifyExistingToken();

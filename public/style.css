@@ -89,8 +89,64 @@
     --icon-chevron-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
+:root[data-theme="light"] {
+    color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --primary-text: #93c5fd;
+    --primary-soft: rgba(59, 130, 246, 0.12);
+    --primary-soft-strong: rgba(59, 130, 246, 0.2);
+    --primary-border: rgba(96, 165, 250, 0.32);
+    --primary-ring: rgba(59, 130, 246, 0.3);
+    --text-gradient: linear-gradient(110deg, #60a5fa 10%, #38bdf8 90%);
+
+    --bg-page: #0a0e1a;
+    --surface: #121a2c;
+    --surface-soft: #161f33;
+    --surface-sunken: #0d1424;
+    --surface-hover: #1b2539;
+    --segment-active: #1e293f;
+    --input-bg: #0d1424;
+    --border: #223049;
+    --border-strong: #324260;
+    --divider: #1c2740;
+
+    --text-main: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --text-dim: #94a3b8;
+    --text-muted: #64748b;
+
+    --success-text: #6ee7b7;
+    --success-soft: rgba(16, 185, 129, 0.12);
+    --success-border: rgba(16, 185, 129, 0.32);
+    --error-text: #fca5a5;
+    --error-soft: rgba(239, 68, 68, 0.12);
+    --error-border: rgba(239, 68, 68, 0.32);
+    --warning-text: #fcd34d;
+    --warning-soft: rgba(245, 158, 11, 0.10);
+    --warning-border: rgba(245, 158, 11, 0.30);
+    --info-text: #7dd3fc;
+    --info-soft: rgba(14, 165, 233, 0.12);
+    --info-border: rgba(14, 165, 233, 0.30);
+
+    --glow-1: rgba(37, 99, 235, 0.22);
+    --glow-2: rgba(14, 165, 233, 0.12);
+    --grid-line: rgba(148, 163, 184, 0.06);
+    --card-accent: rgba(96, 165, 250, 0.6);
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 40px -12px rgba(0, 0, 0, 0.6),
+        0 32px 64px -24px rgba(37, 99, 235, 0.25);
+    --shadow-button: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(0, 0, 0, 0.4),
+        0 6px 16px -4px rgba(37, 99, 235, 0.5);
+    --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
 @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme="light"]) {
+        color-scheme: dark;
         --primary-text: #93c5fd;
         --primary-soft: rgba(59, 130, 246, 0.12);
         --primary-soft-strong: rgba(59, 130, 246, 0.2);
@@ -1990,4 +2046,52 @@ button:has(> .btn-text[style*="none"]) > .icon {
     .login-page .card {
         padding: 26px 20px;
     }
+
+    .theme-toggle-btn {
+        top: 12px;
+        right: 12px;
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+}
+
+/* ============ 主题切换按钮（前台与登录页） ============ */
+.theme-toggle-btn {
+    position: fixed;
+    top: 18px;
+    right: 20px;
+    z-index: 40;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: background 0.16s var(--ease-out), border-color 0.16s var(--ease-out),
+        color 0.16s var(--ease-out), transform 0.16s var(--ease-out);
+}
+
+.theme-toggle-btn:hover {
+    background: var(--surface-hover);
+    border-color: var(--primary-border);
+    color: var(--primary-text);
+    transform: translateY(-1px);
+}
+
+.theme-toggle-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--primary-ring);
+}
+
+.theme-toggle-btn .icon {
+    width: 15px;
+    height: 15px;
 }
