@@ -667,10 +667,10 @@ function renderDashboardOverview(data) {
 
     const rateColor = successRate === null
         ? 'var(--text-dim)'
-        : (successRate >= 90 ? 'var(--kpi-green)' : (successRate >= 70 ? 'var(--kpi-amber)' : 'var(--kpi-red)'));
+        : (successRate >= 90 ? 'var(--text-main)' : (successRate >= 70 ? 'var(--warning-text)' : 'var(--error-text)'));
     const rateBarColor = successRate === null
-        ? '#64748b'
-        : (successRate >= 90 ? '#10b981' : (successRate >= 70 ? '#f59e0b' : '#ef4444'));
+        ? 'var(--text-muted)'
+        : (successRate >= 90 ? 'var(--success)' : (successRate >= 70 ? 'var(--warning)' : 'var(--error)'));
     const rateEl = document.getElementById('stat_success_rate');
     if (rateEl) {
         rateEl.innerText = formatRate(successRate);
@@ -741,7 +741,7 @@ function renderDashboardOverview(data) {
         }
         pills.push(`<button type="button" class="dashboard-pill dashboard-pill--neutral" onclick="switchTab('tasks')">前台并发 ${activeFg}/${maxFg}</button>`);
         if (manualHolds.length > 0) {
-            pills.push(`<button type="button" class="dashboard-pill dashboard-pill--danger" onclick="switchTab('tasks'); switchAdminSection('task-center', 'holds');">待人工确认 ${manualHolds.length}</button>`);
+            pills.push(`<button type="button" class="dashboard-pill dashboard-pill--danger" onclick="switchTab('tasks'); switchAdminSection('task-records', 'holds');">待人工确认 ${manualHolds.length}</button>`);
         }
         const totalCooling = cdkCooling + ipCooling;
         if (totalCooling > 0) {
@@ -838,20 +838,30 @@ async function loadData(isInitial = false) {
         if (cpuEl) cpuEl.innerText = `${cpuPct}%`;
         const cpuMeta = document.getElementById('stat_cpu_meta');
         if (cpuMeta) cpuMeta.innerText = data.runtime?.system?.cpu?.text || '实时 CPU 使用率';
+        const meterColorFor = (pct) => (pct >= 90 ? 'var(--error)' : (pct >= 80 ? 'var(--warning)' : ''));
         const cpuBar = document.getElementById('stat_cpu_bar');
-        if (cpuBar) cpuBar.style.width = `${cpuPct}%`;
+        if (cpuBar) {
+            cpuBar.style.width = `${cpuPct}%`;
+            cpuBar.style.background = meterColorFor(cpuPct);
+        }
         const memEl = document.getElementById('stat_memory_percent');
         if (memEl) memEl.innerText = `${memPct}%`;
         const memMeta = document.getElementById('stat_memory_meta');
         if (memMeta) memMeta.innerText = data.runtime?.system?.memory?.text || '0.0G/0.0G';
         const memBar = document.getElementById('stat_memory_bar');
-        if (memBar) memBar.style.width = `${memPct}%`;
+        if (memBar) {
+            memBar.style.width = `${memPct}%`;
+            memBar.style.background = meterColorFor(memPct);
+        }
         const diskEl = document.getElementById('stat_disk_percent');
         if (diskEl) diskEl.innerText = `${diskPct}%`;
         const diskMeta = document.getElementById('stat_disk_meta');
         if (diskMeta) diskMeta.innerText = `${data.runtime?.system?.disk?.usedText || '0.0G'}/${data.runtime?.system?.disk?.totalText || '0.0G'}${data.runtime?.system?.disk?.drive ? ` (${data.runtime.system.disk.drive})` : ''}`;
         const diskBar = document.getElementById('stat_disk_bar');
-        if (diskBar) diskBar.style.width = `${diskPct}%`;
+        if (diskBar) {
+            diskBar.style.width = `${diskPct}%`;
+            diskBar.style.background = meterColorFor(diskPct);
+        }
         const uptimeMeta = document.getElementById('stat_uptime_meta');
         if (uptimeMeta) uptimeMeta.innerText = '持续稳定运行';
         startUptimeTicker(data.runtime?.system?.uptime?.seconds || 0);

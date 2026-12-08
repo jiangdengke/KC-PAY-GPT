@@ -6,7 +6,7 @@
    cancelAutoRenewByJobKey, loadData, loadTaskLogs, renderLogTable, deleteAdminTaskLog, openTaskLogModal,
    loadActivationManualHolds, startRuntimeLogStream, stopRuntimeLogStream, updateAdminDataRefreshButton,
    adminDataRefreshPaused */
-/* exported switchAdminSection, toggleNavGroup, switchPage, changePage */
+/* exported switchAdminSection, toggleNavGroup, switchPage, switchTab, changePage */
 'use strict';
 
 let adminDataRefreshTimer = null;
@@ -83,6 +83,12 @@ function switchPage(pId, el) {
     }
     if (pId === 'cdks') loadCdkList().catch((e) => console.error('Failed to load CDK list', e));
     if (pId === 'logs') loadTaskLogs(false).catch((e) => console.error('Failed to load task logs', e));
+}
+
+function switchTab(tabId) {
+    const aliasMap = { tasks: 'logs', overview: 'dashboard' };
+    const pageId = aliasMap[String(tabId || '').trim()] || String(tabId || '').trim();
+    if (pageId) switchPage(pageId);
 }
 
 function changePage(stateKey, nextPage) {

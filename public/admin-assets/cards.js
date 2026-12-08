@@ -653,7 +653,7 @@ function renderOrbitcardUsageTable() {
         </div>`;
 
         // 2. 套餐与次数
-        const [planColor, planBg] = card.planType ? getPlanColors(card.planType) : ['#64748b', 'rgba(100, 116, 139, 0.1)'];
+        const [planColor, planBg] = card.planType ? getPlanColors(card.planType) : ['var(--text-dim)', 'var(--surface-soft)'];
         const planText = card.planType ? formatPlanLabel(card.planType) : '未绑定';
         const barTone = isDeletedOrCancelled || isRetired || usageCount >= maxUsageCount ? 'is-done' : 'is-available';
         const planCellHtml = `<div class="orbitcard-plan-cell">

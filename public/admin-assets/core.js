@@ -37,12 +37,12 @@ const PLAN_LABELS = Object.freeze({
     pro_20x: 'Pro 20x（历史）'
 });
 const PLAN_COLORS = Object.freeze({
-    plus: ['#2563eb', 'rgba(37, 99, 235, 0.12)'],
-    pro100: ['#7c3aed', 'rgba(124, 58, 237, 0.12)'],
-    pro200: ['#c026d3', 'rgba(192, 38, 211, 0.12)'],
-    pro500: ['#db2777', 'rgba(219, 39, 119, 0.12)'],
-    pro_5x: ['#8b5cf6', 'rgba(139, 92, 246, 0.12)'],
-    pro_20x: ['#ec4899', 'rgba(236, 72, 153, 0.12)']
+    plus: ['var(--plan-plus-text)', 'var(--plan-plus-bg)'],
+    pro100: ['var(--plan-legacy-text)', 'var(--plan-legacy-bg)'],
+    pro200: ['var(--plan-legacy-text)', 'var(--plan-legacy-bg)'],
+    pro500: ['var(--plan-legacy-text)', 'var(--plan-legacy-bg)'],
+    pro_5x: ['var(--plan-legacy-text)', 'var(--plan-legacy-bg)'],
+    pro_20x: ['var(--plan-legacy-text)', 'var(--plan-legacy-bg)']
 });
 
 const selectedItems = {
@@ -74,20 +74,9 @@ function formatPlanLabel(planType) {
     return PLAN_LABELS[key] || (key ? `未知套餐 (${key})` : '未识别');
 }
 
-const PLAN_COLORS_DARK = Object.freeze({
-    plus: ['#93c5fd', 'rgba(59, 130, 246, 0.20)'],
-    pro100: ['#c4b5fd', 'rgba(139, 92, 246, 0.22)'],
-    pro200: ['#f0abfc', 'rgba(192, 38, 211, 0.22)'],
-    pro500: ['#f9a8d4', 'rgba(219, 39, 119, 0.22)'],
-    pro_5x: ['#c4b5fd', 'rgba(139, 92, 246, 0.22)'],
-    pro_20x: ['#f9a8d4', 'rgba(236, 72, 153, 0.22)']
-});
-
 function getPlanColors(planType) {
     const key = String(planType || '').trim().toLowerCase();
-    const isDark = document.documentElement.dataset.theme === 'dark';
-    const map = isDark ? PLAN_COLORS_DARK : PLAN_COLORS;
-    return map[key] || (isDark ? ['#cbd5e1', 'rgba(148, 163, 184, 0.18)'] : ['#64748b', 'rgba(100, 116, 139, 0.12)']);
+    return PLAN_COLORS[key] || ['var(--text-dim)', 'var(--surface-soft)'];
 }
 
 function escapeHtml(str) {

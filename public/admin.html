@@ -5,14 +5,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#f4f7fb" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#0a0f1d" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
     <!--__ADMIN_META__-->
     <title>KC GPT自动充值系统 | 控制台</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
-    <link rel="stylesheet" href="/admin/assets/admin.css?v=20261207-dark-mode">
+    <link rel="stylesheet" href="/admin/assets/admin.css?v=20261208-obsidian">
     <script>(function(){try{var s=localStorage.getItem('kc_theme');var d=s==='dark'||(s!=='light'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';}catch(_){}})();</script>
 </head>
 
@@ -65,8 +67,8 @@
 
     <aside class="sidebar">
         <div class="sidebar-brand">
-            <div class="brand-logo"><i data-lucide="zap" color="white" fill="white"></i></div>
-            <span class="brand-name">KC GPT自动充值系统</span>
+            <div class="brand-logo"><i data-lucide="zap"></i></div>
+            <span class="brand-name">KC GPT 控制台</span>
         </div>
 
         <nav class="nav-menu">
@@ -122,12 +124,12 @@
                 <i data-lucide="moon"></i>
                 <span id="admin_theme_toggle_label">深色模式</span>
             </div>
-            <div class="nav-item" style="color: var(--error);" onclick="location.href='/'">
-                <i data-lucide="log-out"></i>
+            <div class="nav-item" onclick="location.href='/'">
+                <i data-lucide="arrow-up-right"></i>
                 <span>返回前台</span>
             </div>
-            <div class="nav-item" onclick="logoutAdmin()">
-                <i data-lucide="shield-off"></i>
+            <div class="nav-item nav-item-danger" onclick="logoutAdmin()">
+                <i data-lucide="log-out"></i>
                 <span>退出登录</span>
             </div>
         </div>
@@ -151,12 +153,12 @@
                 <button type="button" class="stat-card stat-card--clickable" onclick="switchTab('tasks')">
                     <div class="stat-header">
                         <span class="stat-label">累计成功开通</span>
-                        <div class="stat-icon" style="background: rgba(16, 185, 129, 0.12); color: #059669;">
+                        <div class="stat-icon">
                             <i data-lucide="check-circle-2"></i>
                         </div>
                     </div>
                     <div class="stat-kpi-row">
-                        <span id="stat_success" class="stat-value" style="color: var(--kpi-green);">0</span>
+                        <span id="stat_success" class="stat-value">0</span>
                         <span id="stat_total_badge" class="stat-rate-badge">总 0 单</span>
                     </div>
                     <div id="stat_task_breakdown" class="stat-meta">失败 0 · 进行中 0</div>
@@ -165,27 +167,27 @@
                 <button type="button" class="stat-card stat-card--clickable" onclick="switchTab('tasks')">
                     <div class="stat-header">
                         <span class="stat-label">开通成功率</span>
-                        <div class="stat-icon" style="background: rgba(14, 165, 233, 0.14); color: var(--info);">
+                        <div class="stat-icon">
                             <i data-lucide="percent"></i>
                         </div>
                     </div>
                     <div class="stat-kpi-row">
-                        <span id="stat_success_rate" class="stat-value" style="color: var(--kpi-green);">—</span>
+                        <span id="stat_success_rate" class="stat-value">—</span>
                         <span id="stat_success_rate_badge" class="stat-rate-badge">0/0</span>
                     </div>
-                    <div class="stat-meter"><span id="stat_success_rate_bar" style="width:0%; background:#10b981;"></span></div>
+                    <div class="stat-meter"><span id="stat_success_rate_bar" style="width:0%;"></span></div>
                     <div id="stat_success_rate_meta" class="stat-meta">近 7 天 — · 今日 —</div>
                 </button>
 
                 <button type="button" class="stat-card stat-card--clickable" onclick="switchTab('tasks')">
                     <div class="stat-header">
                         <span class="stat-label">今日成功开通</span>
-                        <div class="stat-icon" style="background: rgba(37, 99, 235, 0.14); color: var(--kpi-blue);">
+                        <div class="stat-icon">
                             <i data-lucide="trending-up"></i>
                         </div>
                     </div>
                     <div class="stat-kpi-row">
-                        <span id="stat_today_success" class="stat-value" style="color: var(--kpi-blue);">0</span>
+                        <span id="stat_today_success" class="stat-value">0</span>
                         <span id="stat_last7d_badge" class="stat-rate-badge stat-rate-badge--blue">近 7 天 0</span>
                     </div>
                     <div id="stat_today_breakdown" class="stat-meta">今日提交 0 · 并发 0/1</div>
@@ -194,12 +196,12 @@
                 <button type="button" id="stat_card_capacity_box" class="stat-card stat-card--clickable" onclick="switchTab('cards')">
                     <div class="stat-header">
                         <span id="stat_card_capacity_label" class="stat-label">Plus 可用卡池</span>
-                        <div class="stat-icon" style="background: rgba(124, 58, 237, 0.14); color: var(--kpi-purple);">
+                        <div class="stat-icon">
                             <i data-lucide="credit-card"></i>
                         </div>
                     </div>
                     <div class="stat-kpi-row">
-                        <span id="stat_card_capacity" class="stat-value" style="color: var(--kpi-purple);">0 次</span>
+                        <span id="stat_card_capacity" class="stat-value">0 次</span>
                         <span id="stat_card_capacity_badge" class="stat-rate-badge stat-rate-badge--purple">0 张卡</span>
                     </div>
                     <div id="stat_card_capacity_meta" class="stat-meta">余额 $0.00 · 使用中 0</div>
@@ -208,15 +210,15 @@
                 <button type="button" id="stat_cdk_box" class="stat-card stat-card--clickable" onclick="switchTab('cdks')">
                     <div class="stat-header">
                         <span class="stat-label">未使用卡密</span>
-                        <div class="stat-icon" style="background: rgba(217, 119, 6, 0.14); color: var(--kpi-amber);">
+                        <div class="stat-icon">
                             <i data-lucide="tickets"></i>
                         </div>
                     </div>
                     <div class="stat-kpi-row">
-                        <span id="stat_cdk_unused" class="stat-value" style="color: var(--kpi-amber);">0</span>
+                        <span id="stat_cdk_unused" class="stat-value">0</span>
                         <span id="stat_cdk_total_badge" class="stat-rate-badge stat-rate-badge--amber">共 0 个</span>
                     </div>
-                    <div class="stat-meter"><span id="stat_cdk_usage_bar" style="width:0%; background:#f59e0b;"></span></div>
+                    <div class="stat-meter"><span id="stat_cdk_usage_bar" style="width:0%;"></span></div>
                     <div id="stat_cdk_breakdown" class="stat-meta">已用 0 · 未出库 0</div>
                 </button>
             </div>
@@ -258,33 +260,33 @@
                 <div class="stat-card stat-card--compact">
                     <div class="stat-compact-top">
                         <span class="stat-label">CPU 占用</span>
-                        <span id="stat_cpu_percent" class="stat-compact-val" style="color: var(--kpi-pink);">0%</span>
+                        <span id="stat_cpu_percent" class="stat-compact-val">0%</span>
                     </div>
-                    <div class="stat-meter"><span id="stat_cpu_bar" style="width:0%; background:#db2777;"></span></div>
+                    <div class="stat-meter"><span id="stat_cpu_bar" style="width:0%;"></span></div>
                     <div id="stat_cpu_meta" class="stat-meta">实时 CPU 使用率</div>
                 </div>
                 <div class="stat-card stat-card--compact">
                     <div class="stat-compact-top">
                         <span class="stat-label">内存占用</span>
-                        <span id="stat_memory_percent" class="stat-compact-val" style="color: var(--kpi-emerald);">0%</span>
+                        <span id="stat_memory_percent" class="stat-compact-val">0%</span>
                     </div>
-                    <div class="stat-meter"><span id="stat_memory_bar" style="width:0%; background:#16a34a;"></span></div>
+                    <div class="stat-meter"><span id="stat_memory_bar" style="width:0%;"></span></div>
                     <div id="stat_memory_meta" class="stat-meta">0.0G/0.0G</div>
                 </div>
                 <div class="stat-card stat-card--compact">
                     <div class="stat-compact-top">
                         <span class="stat-label">硬盘占用</span>
-                        <span id="stat_disk_percent" class="stat-compact-val" style="color: var(--kpi-amber);">0%</span>
+                        <span id="stat_disk_percent" class="stat-compact-val">0%</span>
                     </div>
-                    <div class="stat-meter"><span id="stat_disk_bar" style="width:0%; background:#d97706;"></span></div>
+                    <div class="stat-meter"><span id="stat_disk_bar" style="width:0%;"></span></div>
                     <div id="stat_disk_meta" class="stat-meta">0.0G/0.0G</div>
                 </div>
                 <div class="stat-card stat-card--compact">
                     <div class="stat-compact-top">
                         <span class="stat-label">服务运行时间</span>
-                        <i data-lucide="timer" style="width:16px; height:16px; color: var(--kpi-teal);"></i>
+                        <i data-lucide="timer" style="width:15px; height:15px; color: var(--text-dim);"></i>
                     </div>
-                    <div id="stat_uptime_text" class="stat-compact-val" style="color: var(--kpi-teal);">0秒</div>
+                    <div id="stat_uptime_text" class="stat-compact-val">0秒</div>
                     <div id="stat_uptime_meta" class="stat-meta">持续稳定运行</div>
                 </div>
             </div>
@@ -585,7 +587,7 @@
                                         关闭 2FA
                                     </button>
                                 </div>
-                                <div id="totp_setup_box" style="display:none; margin-top: 14px; padding: 14px; background: var(--primary-soft); border: 1px solid #bfdbfe; border-radius: 10px;">
+                                <div id="totp_setup_box" style="display:none; margin-top: 14px; padding: 14px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px;">
                                     <img id="totp_qr_img" alt="Google Authenticator QR" style="display:block; width:220px; height:220px; margin:0 auto 12px; border-radius:8px; background:#fff;">
                                     <div style="font-size: 12px; word-break: break-all; margin-bottom: 10px;" id="totp_secret_text"></div>
                                     <input type="text" id="totp_confirm_code" class="asset-input" placeholder="输入 Authenticator 6 位码确认" inputmode="numeric" maxlength="6">
@@ -1206,14 +1208,14 @@
         </div>
     </main>
 
-    <script src="/admin/assets/core.js?v=20261207-dark-mode"></script>
-    <script src="/admin/assets/security.js?v=20261128-2fa-share"></script>
+    <script src="/admin/assets/core.js?v=20261208-obsidian"></script>
+    <script src="/admin/assets/security.js?v=20261208-obsidian"></script>
     <script src="/admin/assets/config.js?v=20261127-plus-only"></script>
-    <script src="/admin/assets/cards.js?v=20261207-swap-trace"></script>
+    <script src="/admin/assets/cards.js?v=20261208-obsidian"></script>
     <script src="/admin/assets/cdks.js?v=20261128-cooldown"></script>
     <script src="/admin/assets/sessions.js?v=20261127-ui-polish"></script>
-    <script src="/admin/assets/tasks.js?v=20261207-dark-mode"></script>
-    <script src="/admin/assets/main.js?v=20261127-ui-polish"></script>
+    <script src="/admin/assets/tasks.js?v=20261208-obsidian"></script>
+    <script src="/admin/assets/main.js?v=20261208-obsidian"></script>
 </body>
 
 </html>

@@ -148,7 +148,7 @@ async function setupAdmin2fa(reset = false) {
             if (confirmBtn) confirmBtn.textContent = '验证新设备码';
             if (hideBtn) hideBtn.textContent = '收起二维码';
         } else if (totpBoxMode === 'rotate') {
-            hintHtml = '<strong style="color:#b45309;">正在更换新密钥</strong>：输入下方新 6 位验证码确认前，旧设备继续有效；确认替换后，旧设备将全部失效。';
+            hintHtml = '<strong style="color:var(--warning-text);">正在更换新密钥</strong>：输入下方新 6 位验证码确认前，旧设备继续有效；确认替换后，旧设备将全部失效。';
             if (confirmInput) confirmInput.placeholder = '输入新密钥生成的 6 位验证码';
             if (confirmBtn) confirmBtn.textContent = '确认替换为新密钥';
             if (hideBtn) hideBtn.textContent = '取消更换';
