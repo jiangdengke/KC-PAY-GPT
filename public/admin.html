@@ -5,8 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#141416" media="(prefers-color-scheme: dark)">
     <!--__ADMIN_META__-->
     <title>KC GPT自动充值系统 | 控制台</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
-    <link rel="stylesheet" href="/admin/assets/admin.css?v=20261208-obsidian">
+    <link rel="stylesheet" href="/admin/assets/admin.css?v=20261208-titanium">
     <script>(function(){try{var s=localStorage.getItem('kc_theme');var d=s==='dark'||(s!=='light'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';}catch(_){}})();</script>
 </head>
 
@@ -153,7 +153,7 @@
                 <button type="button" class="stat-card stat-card--clickable" onclick="switchTab('tasks')">
                     <div class="stat-header">
                         <span class="stat-label">累计成功开通</span>
-                        <div class="stat-icon">
+                        <div class="stat-icon stat-icon--green">
                             <i data-lucide="check-circle-2"></i>
                         </div>
                     </div>
@@ -167,7 +167,7 @@
                 <button type="button" class="stat-card stat-card--clickable" onclick="switchTab('tasks')">
                     <div class="stat-header">
                         <span class="stat-label">开通成功率</span>
-                        <div class="stat-icon">
+                        <div class="stat-icon stat-icon--blue">
                             <i data-lucide="percent"></i>
                         </div>
                     </div>
@@ -182,7 +182,7 @@
                 <button type="button" class="stat-card stat-card--clickable" onclick="switchTab('tasks')">
                     <div class="stat-header">
                         <span class="stat-label">今日成功开通</span>
-                        <div class="stat-icon">
+                        <div class="stat-icon stat-icon--blue">
                             <i data-lucide="trending-up"></i>
                         </div>
                     </div>
@@ -196,7 +196,7 @@
                 <button type="button" id="stat_card_capacity_box" class="stat-card stat-card--clickable" onclick="switchTab('cards')">
                     <div class="stat-header">
                         <span id="stat_card_capacity_label" class="stat-label">Plus 可用卡池</span>
-                        <div class="stat-icon">
+                        <div class="stat-icon stat-icon--indigo">
                             <i data-lucide="credit-card"></i>
                         </div>
                     </div>
@@ -210,7 +210,7 @@
                 <button type="button" id="stat_cdk_box" class="stat-card stat-card--clickable" onclick="switchTab('cdks')">
                     <div class="stat-header">
                         <span class="stat-label">未使用卡密</span>
-                        <div class="stat-icon">
+                        <div class="stat-icon stat-icon--slate">
                             <i data-lucide="tickets"></i>
                         </div>
                     </div>

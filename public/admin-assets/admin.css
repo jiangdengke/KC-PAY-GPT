@@ -1,87 +1,99 @@
 /* ============================================================
- * KC GPT 控制台 — 极简克制设计系统（Vercel × OpenAI 风格）
- * 浅色（Pure Zinc）为默认，深色（Pure Obsidian #09090b）支持手动与系统跟随。
- * 语义色仅用于真实状态（成功/失败/警告），主交互与数据层保持高对比单色秩序。
+ * KC GPT 控制台 — Apple 钛金清透蓝设计系统
+ * 浅色（Apple 钛金银灰 #f5f5f7）为默认，深色（Apple 深空灰 #141416）。
+ * 主色采用克制通透的苹果蓝（#0071e3 / #0a84ff），语义色与层次清晰呼吸。
  * ============================================================ */
 :root {
     color-scheme: light;
     --sidebar-width: 244px;
 
-    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC',
+    --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'PingFang SC',
         'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
     --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
 
-    /* 单色主调（Light：墨黑实底 + 纯白字） */
-    --primary: #09090b;
-    --primary-hover: #27272a;
-    --primary-soft: #f4f4f5;
-    --on-primary: #fafafa;
-    --accent: #09090b;
-    --accent-glow: rgba(9, 9, 11, 0.10);
+    /* Apple 清透蓝主调 */
+    --primary: #0071e3;
+    --primary-hover: #0066cc;
+    --primary-text: #0066cc;
+    --primary-soft: rgba(0, 113, 227, 0.09);
+    --primary-border: rgba(0, 113, 227, 0.24);
+    --on-primary: #ffffff;
+    --accent: #0071e3;
+    --accent-glow: rgba(0, 113, 227, 0.16);
 
-    /* 中性表面（Pure Zinc） */
-    --bg-page: #fafafa;
-    --bg-dark: #fafafa;
-    --bg-secondary: #f4f4f5;
-    --sidebar-bg: #fafafa;
+    /* Apple 钛金银灰表面 */
+    --bg-page: #f5f5f7;
+    --bg-dark: #f5f5f7;
+    --bg-secondary: #ececf0;
+    --sidebar-bg: #fbfbfd;
     --card-bg: #ffffff;
     --surface: #ffffff;
-    --surface-soft: #f7f7f8;
-    --surface-hover: #f2f2f4;
-    --surface-active: #ececef;
-    --border: #e4e4e7;
-    --glass-border: #e4e4e7;
-    --border-strong: #d4d4d8;
-    --divider: #ededf0;
+    --surface-soft: #f5f5f7;
+    --surface-hover: #efeef3;
+    --surface-active: rgba(0, 113, 227, 0.10);
+    --border: rgba(0, 0, 0, 0.08);
+    --glass-border: rgba(0, 0, 0, 0.08);
+    --border-strong: rgba(0, 0, 0, 0.15);
+    --divider: rgba(0, 0, 0, 0.055);
 
-    /* 文本层级 */
-    --text-main: #09090b;
-    --text-secondary: #3f3f46;
-    --text-dim: #71717a;
-    --text-muted: #a1a1aa;
+    /* Apple HIG 文本层级 */
+    --text-main: #1d1d1f;
+    --text-secondary: #424245;
+    --text-dim: #6e6e73;
+    --text-muted: #86868b;
 
-    /* 语义状态色（严格用于状态与告警） */
-    --success: #10b981;
-    --success-text: #047857;
-    --success-soft: #f0fdf4;
-    --success-border: #bbf7d0;
-    --error: #ef4444;
-    --error-text: #b91c1c;
-    --error-soft: #fef2f2;
-    --error-border: #fecaca;
-    --warning: #f59e0b;
-    --warning-text: #b45309;
-    --warning-soft: #fffbeb;
-    --warning-border: #fde68a;
-    --info: #52525b;
-    --info-text: #27272a;
-    --info-soft: #f4f4f5;
-    --info-border: #e4e4e7;
+    /* Apple HIG 语义状态色 */
+    --success: #34c759;
+    --success-text: #1b7a34;
+    --success-soft: rgba(52, 199, 89, 0.10);
+    --success-border: rgba(52, 199, 89, 0.26);
+    --error: #ff3b30;
+    --error-text: #c92a22;
+    --error-soft: rgba(255, 59, 48, 0.09);
+    --error-border: rgba(255, 59, 48, 0.24);
+    --warning: #ff9500;
+    --warning-text: #a65f00;
+    --warning-soft: rgba(255, 149, 0, 0.10);
+    --warning-border: rgba(255, 149, 0, 0.28);
+    --info: #0071e3;
+    --info-text: #0066cc;
+    --info-soft: rgba(0, 113, 227, 0.09);
+    --info-border: rgba(0, 113, 227, 0.22);
 
-    /* 仪表与标签 */
-    --meter-fill: #27272a;
-    --trend-bar: #3f3f46;
-    --trend-bar-today: #09090b;
-    --plan-plus-text: #18181b;
-    --plan-plus-bg: #f4f4f5;
-    --plan-legacy-text: #52525b;
-    --plan-legacy-bg: #f4f4f5;
+    /* 仪表、趋势图与套餐标签 */
+    --meter-fill: #0071e3;
+    --trend-bar: rgba(0, 113, 227, 0.36);
+    --trend-bar-today: #0071e3;
+    --plan-plus-text: #0066cc;
+    --plan-plus-bg: rgba(0, 113, 227, 0.10);
+    --plan-legacy-text: #6e6e73;
+    --plan-legacy-bg: rgba(110, 110, 115, 0.10);
 
-    /* 兼容旧 KPI 变量别名（去彩虹化） */
-    --kpi-green: #047857;
-    --kpi-emerald: #047857;
-    --kpi-blue: #09090b;
-    --kpi-purple: #09090b;
-    --kpi-amber: #b45309;
-    --kpi-pink: #09090b;
-    --kpi-teal: #09090b;
-    --kpi-red: #b91c1c;
+    /* KPI 柔光图标点缀色 */
+    --kpi-icon-green-bg: rgba(52, 199, 89, 0.12);
+    --kpi-icon-green-fg: #1b7a34;
+    --kpi-icon-blue-bg: rgba(0, 113, 227, 0.10);
+    --kpi-icon-blue-fg: #0066cc;
+    --kpi-icon-indigo-bg: rgba(88, 86, 214, 0.10);
+    --kpi-icon-indigo-fg: #4f4dc4;
+    --kpi-icon-slate-bg: rgba(110, 110, 115, 0.10);
+    --kpi-icon-slate-fg: #515154;
 
-    /* 阴影 */
-    --shadow-sm: 0 1px 2px rgba(9, 9, 11, 0.04);
-    --shadow: 0 4px 16px -4px rgba(9, 9, 11, 0.08), 0 1px 2px rgba(9, 9, 11, 0.04);
-    --shadow-lg: 0 18px 44px -12px rgba(9, 9, 11, 0.14), 0 4px 12px rgba(9, 9, 11, 0.05);
-    --shadow-focus: 0 0 0 3px rgba(9, 9, 11, 0.11);
+    /* 兼容旧 KPI 变量别名 */
+    --kpi-green: #1b7a34;
+    --kpi-emerald: #1b7a34;
+    --kpi-blue: #0066cc;
+    --kpi-purple: #4f4dc4;
+    --kpi-amber: #a65f00;
+    --kpi-pink: #1d1d1f;
+    --kpi-teal: #0066cc;
+    --kpi-red: #c92a22;
+
+    /* 柔和阴影 */
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+    --shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.07), 0 1px 2px rgba(0, 0, 0, 0.04);
+    --shadow-lg: 0 18px 44px -12px rgba(0, 0, 0, 0.14), 0 4px 12px rgba(0, 0, 0, 0.05);
+    --shadow-focus: 0 0 0 3.5px rgba(0, 113, 227, 0.18);
 
     /* 勾选图标 mask */
     --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
@@ -115,7 +127,9 @@ body {
     position: fixed;
     inset: 0;
     z-index: -1;
-    background: radial-gradient(960px 420px at 56% -180px, rgba(9, 9, 11, 0.024) 0%, transparent 72%);
+    background:
+        radial-gradient(960px 420px at 56% -180px, rgba(0, 113, 227, 0.055) 0%, transparent 72%),
+        radial-gradient(560px 360px at 96% 100%, rgba(90, 200, 250, 0.04) 0%, transparent 72%);
     pointer-events: none;
 }
 
@@ -140,16 +154,17 @@ body {
 }
 
 .brand-logo {
-    width: 30px;
-    height: 30px;
-    background: var(--primary);
-    color: var(--on-primary);
-    border-radius: 8px;
+    width: 31px;
+    height: 31px;
+    background: linear-gradient(180deg, #2997ff 0%, #0071e3 100%);
+    color: #ffffff;
+    border-radius: 9px;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    box-shadow: var(--shadow-sm);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        0 3px 10px -2px rgba(0, 113, 227, 0.30);
 }
 
 .brand-logo svg {
@@ -196,8 +211,8 @@ body {
 
 .nav-item.active {
     background: var(--surface-active);
-    border-color: var(--border);
-    color: var(--text-main);
+    border-color: transparent;
+    color: var(--primary-text);
     font-weight: 600;
 }
 
@@ -350,16 +365,35 @@ body {
 }
 
 .stat-icon {
-    width: 30px;
-    height: 30px;
-    border-radius: 8px;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
     background: var(--surface-soft);
-    border: 1px solid var(--divider);
     color: var(--text-dim);
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+}
+
+.stat-icon--green {
+    background: var(--kpi-icon-green-bg);
+    color: var(--kpi-icon-green-fg);
+}
+
+.stat-icon--blue {
+    background: var(--kpi-icon-blue-bg);
+    color: var(--kpi-icon-blue-fg);
+}
+
+.stat-icon--indigo {
+    background: var(--kpi-icon-indigo-bg);
+    color: var(--kpi-icon-indigo-fg);
+}
+
+.stat-icon--slate {
+    background: var(--kpi-icon-slate-bg);
+    color: var(--kpi-icon-slate-fg);
 }
 
 .stat-icon svg,
@@ -748,7 +782,7 @@ body {
 
 .orbitcard-card-number-btn:hover code,
 .orbitcard-card-number-btn:hover svg {
-    color: var(--text-main);
+    color: var(--primary-text);
     opacity: 1;
 }
 
@@ -775,10 +809,9 @@ body {
 .orbitcard-plan-pill {
     display: inline-flex;
     align-items: center;
-    padding: 2px 8px;
-    border: 1px solid var(--divider);
-    border-radius: 6px;
-    font-size: 12px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
     font-weight: 600;
     white-space: nowrap;
 }
@@ -1721,7 +1754,7 @@ select.asset-input option {
     color: var(--on-primary);
     border-color: var(--primary);
     font-weight: 600;
-    box-shadow: var(--shadow-sm);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 113, 227, 0.18);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -2169,7 +2202,7 @@ select.asset-input option {
 }
 
 .cdk-copy:hover {
-    opacity: 0.78;
+    color: var(--primary-text);
 }
 
 .cdk-copy i,
@@ -2181,7 +2214,7 @@ select.asset-input option {
 
 .cdk-copy:hover i,
 .cdk-copy:hover svg {
-    color: var(--text-main);
+    color: var(--primary-text);
 }
 
 /* 状态徽标 */
@@ -3154,7 +3187,7 @@ td [style*="color:#fbbf24"] { color: var(--warning-text) !important; }
 }
 
 .trend-col.is-today .trend-value {
-    color: var(--text-main);
+    color: var(--primary-text);
 }
 
 .trend-bar-track {
@@ -3200,7 +3233,7 @@ td [style*="color:#fbbf24"] { color: var(--warning-text) !important; }
 }
 
 .trend-col.is-today .trend-day {
-    color: var(--text-main);
+    color: var(--primary-text);
     font-weight: 600;
 }
 
@@ -3730,80 +3763,92 @@ td [style*="color:#fbbf24"] { color: var(--warning-text) !important; }
 }
 
 /* ============================================================
- * Dark Mode Theme — 曜石黑极简控制台（Pure Obsidian #09090b）
+ * Dark Mode Theme — Apple 深空灰 + 清透蓝（Space Gray #141416）
  * ============================================================ */
 :root[data-theme="dark"] {
     color-scheme: dark;
 
-    /* 单色反转主调（纯白主按钮 + 曜石黑文字） */
-    --primary: #fafafa;
-    --primary-hover: #e4e4e7;
-    --primary-soft: rgba(255, 255, 255, 0.06);
-    --on-primary: #09090b;
-    --accent: #fafafa;
-    --accent-glow: rgba(255, 255, 255, 0.12);
+    --primary: #0a84ff;
+    --primary-hover: #2997ff;
+    --primary-text: #409cff;
+    --primary-soft: rgba(10, 132, 255, 0.14);
+    --primary-border: rgba(10, 132, 255, 0.32);
+    --on-primary: #ffffff;
+    --accent: #0a84ff;
+    --accent-glow: rgba(10, 132, 255, 0.24);
 
-    --bg-page: #09090b;
-    --bg-dark: #09090b;
-    --bg-secondary: #111113;
-    --sidebar-bg: #09090b;
-    --card-bg: #111113;
-    --surface: #111113;
-    --surface-soft: #161619;
-    --surface-hover: #1c1c20;
-    --surface-active: #1c1c20;
-    --border: #232329;
-    --glass-border: #232329;
-    --border-strong: #32323a;
-    --divider: #1d1d22;
+    --bg-page: #141416;
+    --bg-dark: #141416;
+    --bg-secondary: #1b1b1e;
+    --sidebar-bg: #18181b;
+    --card-bg: #1d1d1f;
+    --surface: #1d1d1f;
+    --surface-soft: #242427;
+    --surface-hover: #2c2c30;
+    --surface-active: rgba(10, 132, 255, 0.16);
+    --border: rgba(255, 255, 255, 0.09);
+    --glass-border: rgba(255, 255, 255, 0.09);
+    --border-strong: rgba(255, 255, 255, 0.17);
+    --divider: rgba(255, 255, 255, 0.065);
 
-    --text-main: #fafafa;
-    --text-secondary: #d4d4d8;
-    --text-dim: #a1a1aa;
-    --text-muted: #71717a;
+    --text-main: #f5f5f7;
+    --text-secondary: #d1d1d6;
+    --text-dim: #98989f;
+    --text-muted: #6e6e73;
 
-    --success: #34d399;
-    --success-text: #6ee7b7;
-    --success-soft: rgba(16, 185, 129, 0.10);
-    --success-border: rgba(16, 185, 129, 0.25);
-    --error: #f87171;
-    --error-text: #fca5a5;
-    --error-soft: rgba(239, 68, 68, 0.10);
-    --error-border: rgba(239, 68, 68, 0.26);
-    --warning: #fbbf24;
-    --warning-text: #fcd34d;
-    --warning-soft: rgba(245, 158, 11, 0.10);
-    --warning-border: rgba(245, 158, 11, 0.26);
-    --info: #a1a1aa;
-    --info-text: #e4e4e7;
-    --info-soft: rgba(255, 255, 255, 0.06);
-    --info-border: rgba(255, 255, 255, 0.14);
+    --success: #30d158;
+    --success-text: #5de380;
+    --success-soft: rgba(48, 209, 88, 0.13);
+    --success-border: rgba(48, 209, 88, 0.28);
+    --error: #ff453a;
+    --error-text: #ff7b72;
+    --error-soft: rgba(255, 69, 58, 0.13);
+    --error-border: rgba(255, 69, 58, 0.28);
+    --warning: #ff9f0a;
+    --warning-text: #ffc25c;
+    --warning-soft: rgba(255, 159, 10, 0.13);
+    --warning-border: rgba(255, 159, 10, 0.28);
+    --info: #0a84ff;
+    --info-text: #5ac8fa;
+    --info-soft: rgba(10, 132, 255, 0.14);
+    --info-border: rgba(10, 132, 255, 0.30);
 
-    --meter-fill: #e4e4e7;
-    --trend-bar: #71717a;
-    --trend-bar-today: #fafafa;
-    --plan-plus-text: #fafafa;
-    --plan-plus-bg: rgba(255, 255, 255, 0.08);
-    --plan-legacy-text: #a1a1aa;
-    --plan-legacy-bg: rgba(255, 255, 255, 0.05);
+    --meter-fill: #0a84ff;
+    --trend-bar: rgba(10, 132, 255, 0.44);
+    --trend-bar-today: #0a84ff;
+    --plan-plus-text: #5ac8fa;
+    --plan-plus-bg: rgba(10, 132, 255, 0.16);
+    --plan-legacy-text: #aeaeb2;
+    --plan-legacy-bg: rgba(142, 142, 147, 0.14);
 
-    --kpi-green: #6ee7b7;
-    --kpi-emerald: #6ee7b7;
-    --kpi-blue: #fafafa;
-    --kpi-purple: #fafafa;
-    --kpi-amber: #fcd34d;
-    --kpi-pink: #fafafa;
-    --kpi-teal: #fafafa;
-    --kpi-red: #fca5a5;
+    --kpi-icon-green-bg: rgba(48, 209, 88, 0.14);
+    --kpi-icon-green-fg: #5de380;
+    --kpi-icon-blue-bg: rgba(10, 132, 255, 0.16);
+    --kpi-icon-blue-fg: #409cff;
+    --kpi-icon-indigo-bg: rgba(94, 92, 230, 0.16);
+    --kpi-icon-indigo-fg: #8c8aff;
+    --kpi-icon-slate-bg: rgba(142, 142, 147, 0.15);
+    --kpi-icon-slate-fg: #aeaeb2;
 
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.36);
-    --shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.65), 0 1px 2px rgba(0, 0, 0, 0.35);
-    --shadow-lg: 0 22px 50px -14px rgba(0, 0, 0, 0.8), 0 4px 12px rgba(0, 0, 0, 0.45);
-    --shadow-focus: 0 0 0 3px rgba(255, 255, 255, 0.14);
+    --kpi-green: #5de380;
+    --kpi-emerald: #5de380;
+    --kpi-blue: #409cff;
+    --kpi-purple: #8c8aff;
+    --kpi-amber: #ffc25c;
+    --kpi-pink: #f5f5f7;
+    --kpi-teal: #5ac8fa;
+    --kpi-red: #ff7b72;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.30);
+    --shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.30);
+    --shadow-lg: 0 22px 50px -14px rgba(0, 0, 0, 0.72), 0 4px 12px rgba(0, 0, 0, 0.38);
+    --shadow-focus: 0 0 0 3.5px rgba(10, 132, 255, 0.28);
 }
 
 :root[data-theme="dark"] .bg-glow {
-    background: radial-gradient(960px 420px at 56% -180px, rgba(255, 255, 255, 0.032) 0%, transparent 72%);
+    background:
+        radial-gradient(960px 420px at 56% -180px, rgba(10, 132, 255, 0.09) 0%, transparent 72%),
+        radial-gradient(560px 360px at 96% 100%, rgba(90, 200, 250, 0.05) 0%, transparent 72%);
 }
 
 :root[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
@@ -3811,18 +3856,18 @@ td [style*="color:#fbbf24"] { color: var(--warning-text) !important; }
 :root[data-theme="dark"] textarea,
 :root[data-theme="dark"] .asset-input,
 :root[data-theme="dark"] .import-textarea {
-    background-color: #0c0c0f;
+    background-color: #161618;
     color: var(--text-main);
     border-color: var(--border);
 }
 
 :root[data-theme="dark"] select.asset-input {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2398989f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
 :root[data-theme="dark"] .orbitcard-quick-tab.is-active .orbitcard-quick-count {
-    background: rgba(9, 9, 11, 0.14);
-    color: var(--on-primary);
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
 }
 
 :root[data-theme="dark"] .admin-action-table th:last-child,
